@@ -110,7 +110,7 @@ sections: [printer, ams, code, low, shelf, history]   # choisissez et ordonnez c
 |---|---|
 | <img src="https://raw.githubusercontent.com/frederic76430/gestion-bobine-bambulab/main/docs/images/stats.png" alt="Statistiques : grammes et coût par matériau sur un mois" width="380"> | <img src="https://raw.githubusercontent.com/frederic76430/gestion-bobine-bambulab/main/docs/images/ams-dry.png" alt="Emplacements de l'AMS avec la mention À sécher sur une bobine séchée il y a longtemps et l'humidité en rouge" width="420"> |
 
-Le panneau latéral *Bobines* affiche dans son bandeau le stock (« 36 bobines · 22,5 kg »), l'état de la synchronisation avec Bambu Studio et un bouton **Synchroniser**, des badges d'alerte cliquables (emplacements à vérifier, couleurs bientôt épuisées) et le mois en cours. Il affiche la même carte avec toutes les sections et propose un choix de thème de couleurs dans son en-tête.
+Le panneau latéral *Bobines* affiche dans son bandeau le stock (« 36 bobines · 22,5 kg »), l'état de la synchronisation avec Bambu Studio et un bouton **Synchroniser**, et, quand l'AMS signale une bobine inconnue, un badge « emplacement à vérifier » qui mène à la partie AMS. Il affiche la même carte avec toutes les sections et propose un choix de thème de couleurs dans son en-tête.
 
 | Téléphone | Code de bobine | Éditeur de bobine avec la balance |
 |---|---|---|

@@ -22,8 +22,6 @@ class FilamentOrganiserPanel extends HTMLElement {
       header .badge{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:#fff;border-radius:12px;padding:3px 10px;cursor:pointer;border:0;background:#e65100}
       header .badge.check{background:#c62828}
       header .badge:hover{filter:brightness(1.1)}
-      header .month{font-size:14px;opacity:.9;white-space:nowrap;padding-left:12px;border-left:1px solid rgba(255,255,255,.35)}
-      @media (max-width:1200px){header .month{display:none}}
       header .badge .nb{display:none}
       header .sync,header .badges,header .sum{flex-shrink:0}
       @media (max-width:1300px){header .badge .tx{display:none}header .badge .nb{display:inline}}
@@ -35,7 +33,7 @@ class FilamentOrganiserPanel extends HTMLElement {
       header select option{color:#000}
       .wrap{max-width:1800px;margin:0 auto;padding:16px}
       @media (max-width:600px){.wrap{padding:8px}}
-    </style><header><button id="menu" aria-label="menu">☰</button><h1>Gestion bobine Bambu Lab</h1><span class="sum" id="sum"></span><span class="sync" id="sync" hidden><span class="st" id="syncst"></span><button class="go" id="syncgo"></button></span><span class="badges" id="badges"></span><span class="sp"></span><span class="month" id="month" hidden></span><select id="scheme" aria-label="scheme"></select></header><div class="wrap"></div>`;
+    </style><header><button id="menu" aria-label="menu">☰</button><h1>Gestion bobine Bambu Lab</h1><span class="sum" id="sum"></span><span class="sync" id="sync" hidden><span class="st" id="syncst"></span><button class="go" id="syncgo"></button></span><span class="badges" id="badges"></span><span class="sp"></span><select id="scheme" aria-label="scheme"></select></header><div class="wrap"></div>`;
     customElements.whenDefined("bambu-filament-organiser-card").then(() => {
       this.card = document.createElement("bambu-filament-organiser-card");
       this.card.setConfig({sections: ["printer", "ams", "code", "low", "shelf", "history"], scheme: this.scheme});
@@ -76,30 +74,22 @@ class FilamentOrganiserPanel extends HTMLElement {
     this._syncState(lang, t);
     this._alerts(lang, t);
   }
-  // alerts as badges that lead to the section of the card, nothing when all is fine; and this month
+  // slots to check as a badge that leads to the AMS part of the card, nothing when all is fine
   _alerts(lang, t) {
-    const d = this.card?._data, box = this.shadowRoot.getElementById("badges"), mon = this.shadowRoot.getElementById("month");
-    if (!d || !t.hdrLowN) { box.innerHTML = ""; mon.hidden = true; return; }
-    const low = (d.low || []).length;
+    const d = this.card?._data, box = this.shadowRoot.getElementById("badges");
+    if (!d || !t.hdrCheckN) { box.innerHTML = ""; return; }
     const check = Object.values(d.slots || {}).filter(x => x?.mismatch?.problem).length;
     const badge = (cls, sec, n, text) => `<button class="badge ${cls}" data-go="${sec}" title="${text}">⚠<span class="tx"> ${text}</span><span class="nb"> ${n}</span></button>`;
-    const html = (check ? badge("check", "ams", check, check === 1 ? t.hdrCheck1 : t.hdrCheckN.replace("{n}", check)) : "")
-      + (low ? badge("low", "low", low, low === 1 ? t.hdrLow1 : t.hdrLowN.replace("{n}", low)) : "");
+    const html = check ? badge("check", "ams", check, check === 1 ? t.hdrCheck1 : t.hdrCheckN.replace("{n}", check)) : "";
     if (box.innerHTML !== html) {
       box.innerHTML = html;
       box.querySelectorAll("[data-go]").forEach(b => b.onclick = () => this._goTo(b.dataset.go));
-    }
-    const m = (d.months || [])[0];
-    mon.hidden = !m;
-    if (m) {
-      const kg = new Intl.NumberFormat(lang, {minimumFractionDigits: 1, maximumFractionDigits: 1}).format((Number(m.grams) || 0) / 1000);
-      mon.textContent = `${t.month}${lang.startsWith("fr") ? " : " : ": "}${kg} kg · ${this.card.money ? this.card.money(m.cost) : (Number(m.cost) || 0).toFixed(2)}`;
     }
   }
   _goTo(sec) {
     const el = this.card?.shadowRoot?.querySelector(`[data-sec="${sec}"]`);
     if (!el) return;
-    el.scrollIntoView({behavior: "smooth", block: "start"});
+    el.scrollIntoView({behavior: "smooth", block: "center"});
     el.animate([{boxShadow: "0 0 0 3px #ff9800"}, {boxShadow: "0 0 0 3px transparent"}], {duration: 1600, easing: "ease-out"});
   }
   // last two-way sync with Bambu Studio, and a button to run it now

@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.11.4
+
+- Le bandeau ne montre plus le badge « couleurs bientôt épuisées » ni le mois en cours : ils sont déjà sur la page. Il garde le stock, la synchronisation avec Bambu Studio et le badge « emplacements à vérifier ».
+
+## 0.11.3
+
+- Le badge « couleurs bientôt épuisées » du bandeau ouvre une fenêtre avec chaque couleur, son poids, son seuil et ses bobines ; un clic sur une bobine ouvre sa fiche (peser, modifier, marquer vide). Le badge « emplacements à vérifier » centre la partie AMS à l'écran.
+
 ## 0.11.2
 
 - Bandeau du panneau **Bobines** : badges d'alerte cliquables (« ⚠ 1 emplacement à vérifier », « ⚠ 4 couleurs bientôt épuisées ») qui mènent à la section concernée, rien quand tout va bien ; et le mois en cours (« Ce mois-ci : 1,2 kg · 18,40 € »).
