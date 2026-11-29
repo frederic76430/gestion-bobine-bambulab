@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.11.2
+
+- Bandeau du panneau **Bobines** : badges d'alerte cliquables (« ⚠ 1 emplacement à vérifier », « ⚠ 4 couleurs bientôt épuisées ») qui mènent à la section concernée, rien quand tout va bien ; et le mois en cours (« Ce mois-ci : 1,2 kg · 18,40 € »).
+
 ## 0.11.1
 
 - Le bandeau du panneau **Bobines** affiche l'état de la synchronisation avec Bambu Studio (« ✓ Bambu Studio synchronisé il y a 12 minutes », ou un avertissement en cas d'erreur ou de connexion refusée) et un bouton **Synchroniser**.
