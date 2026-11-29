@@ -1,19 +1,21 @@
 # Bambu Auto Filament Organiser
 
+[![Release](https://img.shields.io/github/v/release/frederic76430/gestion-bobine-bambulab)](https://github.com/frederic76430/gestion-bobine-bambulab/releases/latest)
+
 Un inventaire de filament pour Home Assistant qui **décompte les grammes après chaque impression** sur une imprimante Bambu Lab avec AMS, vous prévient quand une couleur va manquer et remarque quand quelqu'un met une bobine dans l'AMS sans l'ajouter à l'inventaire.
 
 Pas d'entrées auxiliaires, pas d'automatisations, pas de YAML : installez-le depuis HACS, choisissez votre imprimante, ajoutez vos bobines.
 
 **Langues :** English · Deutsch · Français · Español · Slovenčina · Čeština · Polski · Русский · 简体中文 · 日本語. L'intégration, la carte du tableau de bord, le panneau latéral et les notifications suivent la langue de votre profil Home Assistant.
 
-![Carte du tableau de bord sur un grand écran : impression en cours avec coût et grammes par emplacement, emplacements de l'AMS, code de bobine, couleurs bientôt épuisées, impressions du mois et étagère de bobines](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-wide.png)
+![Carte du tableau de bord sur un grand écran : impression en cours avec coût et grammes par emplacement, emplacements de l'AMS, code de bobine, couleurs bientôt épuisées, impressions du mois et étagère de bobines](https://raw.githubusercontent.com/frederic76430/gestion-bobine-bambulab/main/docs/images/card-wide.png)
 
 ## Installation
 
 ### Par HACS, depuis ce dépôt GitHub
 
 1. Dans **HACS**, ouvrez le menu **⋮ → Dépôts personnalisés**.
-2. Collez l'adresse de ce dépôt GitHub, choisissez le type **Intégration** et cliquez sur **Ajouter**.
+2. Collez l'adresse `https://github.com/frederic76430/gestion-bobine-bambulab`, choisissez le type **Intégration** et cliquez sur **Ajouter**.
 3. Cherchez **Bambu Auto Filament Organiser** dans HACS (celui de ce dépôt), cliquez sur **Télécharger** et choisissez la dernière version.
 4. Redémarrez Home Assistant.
 5. **Paramètres → Appareils et services → Ajouter une intégration → Bambu Auto Filament Organiser.**
@@ -106,17 +108,17 @@ sections: [printer, ams, code, low, shelf, history]   # choisissez et ordonnez c
 
 | Statistiques | Rappel de séchage et humidité |
 |---|---|
-| <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/stats.png" alt="Statistiques : grammes et coût par matériau sur un mois" width="380"> | <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/ams-dry.png" alt="Emplacements de l'AMS avec la mention À sécher sur une bobine séchée il y a longtemps et l'humidité en rouge" width="420"> |
+| <img src="https://raw.githubusercontent.com/frederic76430/gestion-bobine-bambulab/main/docs/images/stats.png" alt="Statistiques : grammes et coût par matériau sur un mois" width="380"> | <img src="https://raw.githubusercontent.com/frederic76430/gestion-bobine-bambulab/main/docs/images/ams-dry.png" alt="Emplacements de l'AMS avec la mention À sécher sur une bobine séchée il y a longtemps et l'humidité en rouge" width="420"> |
 
 Le panneau latéral *Filament* affiche la même carte avec toutes les sections et propose un choix de thème de couleurs dans son en-tête.
 
 | Téléphone | Code de bobine | Éditeur de bobine avec la balance |
 |---|---|---|
-| <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-phone.png" alt="La carte sur un téléphone" width="260"> | <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/code.png" alt="Une bobine trouvée par son code, avec des boutons pour la mettre dans un emplacement" width="300"> | <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/spool-editor.png" alt="Éditeur de bobine : le poids sur la balance moins la bobine vide donne le filament restant" width="300"> |
+| <img src="https://raw.githubusercontent.com/frederic76430/gestion-bobine-bambulab/main/docs/images/card-phone.png" alt="La carte sur un téléphone" width="260"> | <img src="https://raw.githubusercontent.com/frederic76430/gestion-bobine-bambulab/main/docs/images/code.png" alt="Une bobine trouvée par son code, avec des boutons pour la mettre dans un emplacement" width="300"> | <img src="https://raw.githubusercontent.com/frederic76430/gestion-bobine-bambulab/main/docs/images/spool-editor.png" alt="Éditeur de bobine : le poids sur la balance moins la bobine vide donne le filament restant" width="300"> |
 
 Le thème *Bambu sombre* :
 
-![La carte avec le thème Bambu sombre](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-bambu.png)
+![La carte avec le thème Bambu sombre](https://raw.githubusercontent.com/frederic76430/gestion-bobine-bambulab/main/docs/images/card-bambu.png)
 
 ### Des bobines qui ressemblent aux vôtres
 
@@ -130,11 +132,11 @@ Pour les filaments bicolores, tricolores et en dégradé, choisissez la finition
 
 **Piles.** Les bobines non vides de même marque, matériau, finition et couleur forment une pile avec leur nombre (×3), le total de leurs grammes et une barre pour la bobine de devant (celle dans un emplacement, sinon celle qui a le moins de filament ; en rouge sous le seuil d'alerte). Touchez la pile pour l'ouvrir et voir chaque bobine, touchez-la à nouveau pour la refermer.
 
-![L'étagère : piles de bobines identiques, finitions de mat à pierre, filaments bicolores, tricolores et en dégradé](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/shelf.png)
+![L'étagère : piles de bobines identiques, finitions de mat à pierre, filaments bicolores, tricolores et en dégradé](https://raw.githubusercontent.com/frederic76430/gestion-bobine-bambulab/main/docs/images/shelf.png)
 
 | Une pile ouverte | Deuxième et troisième couleur dans l'éditeur |
 |---|---|
-| <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/pile-open.png" alt="Une pile de trois bobines noires ouverte pour montrer chaque bobine" width="520"> | <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/multicolour-editor.png" alt="Éditeur d'un filament tricolore avec les couleurs supplémentaires et un aperçu" width="300"> |
+| <img src="https://raw.githubusercontent.com/frederic76430/gestion-bobine-bambulab/main/docs/images/pile-open.png" alt="Une pile de trois bobines noires ouverte pour montrer chaque bobine" width="520"> | <img src="https://raw.githubusercontent.com/frederic76430/gestion-bobine-bambulab/main/docs/images/multicolour-editor.png" alt="Éditeur d'un filament tricolore avec les couleurs supplémentaires et un aperçu" width="300"> |
 
 Sur un grand écran (carte de plus de 1200 px environ), la carte se divise en deux colonnes, avec l'étagère sur toute la largeur en dessous. Pour donner toute la page à la carte, mettez-la dans sa propre vue de type **Panneau (une seule carte)**. Dans une vue Sections, elle prend toute la largeur de sa section. D'autres exemples sont dans [`examples/dashboard-card.yaml`](examples/dashboard-card.yaml).
 
@@ -146,7 +148,7 @@ Sur un grand écran (carte de plus de 1200 px environ), la carte se divise en de
 
 **Toutes les étiquettes d'un coup.** Quand vous montez votre stock, touchez **Étiquettes** sur l'étagère. Toutes les bobines en stock sont cochées (décochez celles dont vous n'avez pas besoin) et vous choisissez la mise en page : une **feuille A4** de 3 × 8 étiquettes à découper (ou à imprimer sur du papier autocollant A4), ou une **imprimante d'étiquettes** avec une étiquette de 62 × 29 mm par bobine. Chaque étiquette porte le code QR, le code de la bobine, les couleurs, le nom, la marque et le poids.
 
-![Une feuille A4 d'étiquettes de bobines avec codes QR](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/labels-sheet.png)
+![Une feuille A4 d'étiquettes de bobines avec codes QR](https://raw.githubusercontent.com/frederic76430/gestion-bobine-bambulab/main/docs/images/labels-sheet.png)
 
 La notification va au téléphone qui a scanné le tag. Si Home Assistant ne sait pas lequel c'était, elle va aux téléphones choisis dans *Notifications sur le téléphone* dans les options de l'intégration. Le code imprimé sur une ancienne étiquette (par exemple `A-BLA-BL`) fonctionne aussi comme tag.
 
@@ -230,6 +232,6 @@ Un bug, une fonction qui manque ? Ouvrez une issue sur ce dépôt GitHub. Les co
 
 ## Licence
 
-MIT
+MIT. Basé sur [Bambu Auto Filament Organiser](https://github.com/spikerHC/bambu-auto-filament-organiser) de spikerHC.
 
 Les codes QR des étiquettes sont générés avec [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) de Kazuhiko Arase (MIT). L'envoi vers Bambu Studio reprend les requêtes de [ha-bambu-filaments](https://github.com/Timmes123/ha-bambu-filaments) de Timmes123 (MIT).

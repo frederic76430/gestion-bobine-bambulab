@@ -7,7 +7,7 @@
     "notify"
   ],
   "codeowners": [
-    "@spikerHC"
+    "@frederic76430"
   ],
   "config_flow": true,
   "dependencies": [
@@ -16,12 +16,12 @@
     "panel_custom",
     "websocket_api"
   ],
-  "documentation": "https://github.com/spikerHC/bambu-auto-filament-organiser",
+  "documentation": "https://github.com/frederic76430/gestion-bobine-bambulab",
   "integration_type": "service",
   "iot_class": "calculated",
-  "issue_tracker": "https://github.com/spikerHC/bambu-auto-filament-organiser/issues",
+  "issue_tracker": "https://github.com/frederic76430/gestion-bobine-bambulab/issues",
   "requirements": [
     "curl_cffi>=0.13.0"
   ],
-  "version": "0.9.3"
+  "version": "0.9.4"
 }

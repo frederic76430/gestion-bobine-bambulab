@@ -1412,5 +1412,5 @@ if (!customElements.get(TAG)) {
   customElements.define(TAG, FilamentOrganiserCard);
   customElements.define(TAG + "-editor", FilamentOrganiserCardEditor);
   window.customCards = window.customCards || [];
-  window.customCards.push({type: TAG, name: "Bambu Auto Filament Organiser", description: "Live print, AMS slots, spool codes, low colours and the spool shelf.", preview: false, documentationURL: "https://github.com/spikerHC/bambu-auto-filament-organiser"});
+  window.customCards.push({type: TAG, name: "Bambu Auto Filament Organiser", description: "Live print, AMS slots, spool codes, low colours and the spool shelf.", preview: false, documentationURL: "https://github.com/frederic76430/gestion-bobine-bambulab"});
 }
