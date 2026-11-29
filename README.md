@@ -1,237 +1,235 @@
 # Bambu Auto Filament Organiser
 
-[English](README.md) · **Français**
+**English** · [Français](README.fr.md)
 
-Un inventaire de filament pour Home Assistant qui **décompte les grammes après chaque impression** sur une imprimante Bambu Lab avec AMS, vous prévient quand une couleur va manquer et remarque quand quelqu'un met une bobine dans l'AMS sans l'ajouter à l'inventaire.
+[![hacs_badge](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/integration)
+[![Validate](https://github.com/spikerHC/bambu-auto-filament-organiser/actions/workflows/validate.yml/badge.svg)](https://github.com/spikerHC/bambu-auto-filament-organiser/actions/workflows/validate.yml)
+[![Release](https://img.shields.io/github/v/release/spikerHC/bambu-auto-filament-organiser)](https://github.com/spikerHC/bambu-auto-filament-organiser/releases/latest)
 
-Pas d'entrées auxiliaires, pas d'automatisations, pas de YAML : installez-le depuis HACS, choisissez votre imprimante, ajoutez vos bobines.
+A filament inventory for Home Assistant that **counts down the grams after every print** on a Bambu Lab printer with AMS, warns you when a colour is running low and notices when somebody puts a spool into the AMS without adding it to the inventory.
 
-**Langues :** English · Deutsch · Français · Español · Slovenčina · Čeština · Polski · Русский · 简体中文 · 日本語. L'intégration, la carte du tableau de bord, le panneau latéral et les notifications suivent la langue de votre profil Home Assistant.
+No helpers, no automations, no YAML: install it from HACS, pick your printer, add your spools.
 
-![Carte du tableau de bord sur un grand écran : impression en cours avec coût et grammes par emplacement, emplacements de l'AMS, code de bobine, couleurs bientôt épuisées, impressions du mois et étagère de bobines](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-wide.png)
+**Languages:** English · Deutsch · Français · Español · Slovenčina · Čeština · Polski · Русский · 简体中文 · 日本語. The integration, the dashboard card, the side panel and the notifications follow the language of your Home Assistant profile.
+
+![Dashboard card on a wide screen: live print with cost and grams per slot, AMS slots, spool code, colours running low, prints of the month and the spool shelf](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-wide.png)
 
 ## Installation
 
-### Par HACS, depuis ce dépôt GitHub
+Bambu Auto Filament Organiser is in the default HACS store.
 
-1. Dans **HACS**, ouvrez le menu **⋮ → Dépôts personnalisés**.
-2. Collez l'adresse de ce dépôt GitHub, choisissez le type **Intégration** et cliquez sur **Ajouter**.
-3. Cherchez **Bambu Auto Filament Organiser** dans HACS (celui de ce dépôt), cliquez sur **Télécharger** et choisissez la dernière version.
-4. Redémarrez Home Assistant.
-5. **Paramètres → Appareils et services → Ajouter une intégration → Bambu Auto Filament Organiser.**
+[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=spikerHC&repository=bambu-auto-filament-organiser&category=integration)
 
-Les mises à jour apparaissent dans HACS comme pour toute autre intégration, à chaque nouvelle release de ce dépôt. Vos bobines et vos réglages sont conservés.
+1. Open **HACS**, search for **Bambu Auto Filament Organiser** (or use the button above) and press **Download**.
+2. Restart Home Assistant.
+3. **Settings → Devices & services → Add integration → Bambu Auto Filament Organiser.**
 
-> **N'installez qu'une seule version.** Cette version et celle du dépôt d'origine ([spikerHC](https://github.com/spikerHC/bambu-auto-filament-organiser)) portent le même nom interne (`bambu_filament_organiser`) : la dernière installée remplace l'autre.
+Updates show up in HACS like for any other integration. If you added this repository as a custom repository before it was in the store, you can remove it from **HACS → ⋮ → Custom repositories**; your spools and settings stay.
 
 <details>
-<summary>Installation manuelle sans HACS</summary>
+<summary>Manual installation without HACS</summary>
 
-Copiez `custom_components/bambu_filament_organiser` de la dernière release dans `config/custom_components/` et redémarrez Home Assistant.
+Copy `custom_components/bambu_filament_organiser` from the [latest release](https://github.com/spikerHC/bambu-auto-filament-organiser/releases/latest) into `config/custom_components/` and restart Home Assistant.
 </details>
 
-### Prérequis
+### Requirements
 
-- Home Assistant 2025.1 ou plus récent.
-- Une imprimante Bambu Lab ajoutée avec l'[intégration Bambu Lab (ha-bambulab)](https://github.com/greghesp/ha-bambulab), elle aussi depuis HACS, en mode cloud ou LAN. Un accès en lecture suffit : rien n'est jamais envoyé à l'imprimante.
-- Pour l'import depuis Bambu et l'envoi vers Bambu Studio : l'imprimante connectée **via le cloud Bambu** dans ha-bambulab.
+- Home Assistant 2025.1 or newer.
+- A Bambu Lab printer added with the [Bambu Lab integration (ha-bambulab)](https://github.com/greghesp/ha-bambulab), also from HACS, in cloud or LAN mode. Read-only access is enough: nothing is ever sent to the printer.
 
-## Mise en route
+## Setup
 
-1. Ajoutez l'intégration. Elle trouve seule l'imprimante et les emplacements de l'AMS et vous montre ce qu'elle a trouvé ; confirmez.
-2. Ouvrez **Filament** dans la barre latérale et ajoutez vos bobines, ou cliquez sur *Nouvelle bobine selon l'AMS* sur un emplacement que l'AMS signale.
-3. Choisissez quelle bobine est dans quel emplacement (sur la carte, dans le panneau ou avec les entités `select.filament_slot_N_spool`). Quand l'AMS signale un filament qui correspond clairement à une seule bobine en stock, elle est associée toute seule.
-4. Une autre imprimante ? Ajoutez l'intégration une deuxième fois et choisissez-la. Elle a ses propres emplacements et entités (`sensor.filament_p1s_slot_1` …) et utilise les mêmes bobines.
-5. **Configurez** l'intégration pour régler le seuil d'alerte, choisir votre téléphone (`mobile_app_…`) pour les notifications, et indiquer le prix de l'électricité par kWh (ou une entité avec le prix du moment), la puissance moyenne de l'imprimante (environ 100 W pour une A1 ou une P1 avec du PLA) et, si l'imprimante est sur une prise connectée, son compteur d'énergie.
+1. Add the integration. It finds the printer and the AMS slots by itself and shows what it found; confirm.
+2. Open **Filament** in the sidebar and add your spools, or press *New spool from AMS* on a slot the AMS reports.
+3. Choose which spool is in which slot (on the card, in the panel or with the `select.filament_slot_N_spool` entities). When the AMS reports a filament that clearly matches one spool in stock, it is assigned by itself.
+4. Another printer? Add the integration again and pick it. It gets its own slots and entities (`sensor.filament_p1s_slot_1` …) and uses the same spools.
+5. **Configure** the integration to set the warning limit, pick your phone (`mobile_app_…`) for notifications, and set the electricity price per kWh (or an entity with the current price), the average printer power (about 100 W for an A1 or P1 with PLA) and, if the printer is on a smart plug, its energy sensor.
 
-## Ce qu'elle fait
+## What it does
 
-- **Trouve votre imprimante toute seule.** Elle lit les entités de ha-bambulab : état de l'impression, poids de l'impression et chaque emplacement de l'AMS. Les noms d'entités dans n'importe quelle langue fonctionnent, car elle les reconnaît par leurs identifiants internes. Si elle ne les trouve pas, vous pouvez choisir les entités à la main.
-- **Compte les grammes par emplacement.** À la fin d'une impression, le poids calculé par le trancheur est réparti par emplacement de l'AMS et retiré de la bobine qui s'y trouve. Une impression multicolore décompte chaque bobine utilisée. Les impressions échouées, annulées ou arrêtées ne décomptent que la partie imprimée, selon la progression (40 % d'une impression de 50 g décomptent environ 20 g) ; vous pouvez le désactiver dans les options. Les redémarrages de Home Assistant pendant une impression sont gérés, de même qu'une imprimante éteinte avant la fin de l'impression.
-- **Bobine changée pendant une impression ?** Changez la bobine de l'emplacement en cours d'impression et les grammes sont partagés entre l'ancienne et la nouvelle selon la progression.
-- **L'inventaire dans Home Assistant.** Un panneau *Filament* dans la barre latérale liste vos bobines (marque, matériau, couleur, finition, poids net, reste, poids de la bobine vide, prix, emplacement de rangement, note) avec des codes courts comme `A-BLA-BL` (PLA noir Bambu Lab) ou `G-RED-SUN-2` (deuxième bobine pleine de PETG rouge Sunlu). Une cinquantaine de marques connues sont intégrées, et vous pouvez ajouter les vôtres.
-- **Tous les matériaux courants.** Matériaux du quotidien, matériaux techniques pour imprimante fermée, haute température et supports, plus vos propres matériaux. L'éditeur de bobine indique quand un matériau demande une imprimante fermée, une buse durcie ou un séchage.
-- **Peser une bobine.** Posez-la sur une balance de cuisine et tapez le poids ; le poids de la bobine vide est soustrait (valeurs connues : Bambu Lab 250 g, Sunlu 200 g, Prusament 193 g, eSun 220 g, sinon 200 g ; vous pouvez enregistrer les vôtres par marque).
-- **Bobine mise dans l'AMS sans passer par l'inventaire ?** Si l'AMS signale un filament qui ne correspond pas à la bobine de l'inventaire, vous recevez une notification et un capteur de problème s'allume. La carte propose les bobines qui correspondent (« Est-ce … ? »), et quand une seule bobine en stock correspond exactement, elle est associée automatiquement.
-- **Elle se souvient de vos bobines.** Quand vous choisissez une bobine à la main pour un emplacement, la couleur signalée par l'AMS (et la puce RFID d'une bobine Bambu Lab) est mémorisée : la prochaine fois, la même bobine est reconnue exactement, même si vous en avez plusieurs de la même couleur. Une bobine ajoutée depuis l'AMS reçoit le nom de couleur Bambu et la marque quand l'AMS les signale.
-- **Étiquettes QR et NFC.** Chaque bobine a une étiquette avec un code QR. Imprimez-la, ou écrivez le tag sur un autocollant NFC. Scannez-la avec l'app Home Assistant et votre téléphone vous demande dans quel emplacement vous avez mis la bobine ; un appui et l'inventaire est à jour. Scanner une bobine déjà dans un emplacement propose aussi *Retirée*.
-- **Import depuis le Bambu Filament Manager.** Si vous gérez vos bobines dans le Filament Manager de Bambu Handy ou de Bambu Studio, importez-les d'un coup. Un aperçu s'affiche d'abord : nouvelles bobines, bobines que vous avez probablement déjà, et différences de poids. Rien n'est jamais écrasé dans votre inventaire, et le dernier import peut être annulé.
-- **Envoi vers Bambu Studio.** Dans l'autre sens : vos bobines sont créées dans le Bambu Filament Manager, liées à un profil Bambu Studio, et leurs poids peuvent être tenus à jour après chaque impression (voir [Envoyer les bobines vers Bambu Studio](#envoyer-les-bobines-vers-bambu-studio)).
-- **Vérification avant l'impression.** Quand une impression démarre et qu'une bobine a moins de filament que nécessaire, vous êtes prévenu tout de suite, pas au moment où elle se vide.
-- **Coût des impressions.** Chaque impression a son coût : le filament utilisé (prix de la bobine divisé par son poids net) plus l'énergie (puissance de l'imprimante × durée, ou la consommation réelle mesurée par le compteur d'une prise connectée).
-- **Tarifs heures creuses et dynamiques.** Au lieu d'un prix fixe, choisissez une entité avec le prix actuel de l'électricité (Tempo, heures pleines/creuses, Tibber, Octopus Agile, Nord Pool, ENTSO-E, un capteur template ou un `input_number`). L'énergie d'une impression est additionnée minute par minute au prix de cette minute : une impression qui traverse un changement de tarif est comptée correctement. Les prix par kWh, MWh, Wh et en centimes fonctionnent. Quand l'entité n'a pas de valeur, le prix fixe est utilisé. L'impression enregistrée indique le prix moyen (`energy_price_avg`) et sa provenance (`energy_price_source` : `entity` ou `fixed`).
-- **Rappel de séchage et humidité.** Indiquez la date de séchage d'une bobine dans l'éditeur (bouton *Aujourd'hui*). Avec *Rappel de séchage après (jours)* dans les options, une bobine dans l'AMS séchée depuis plus longtemps reçoit la mention *À sécher* sur la carte et une notification. Choisissez un capteur d'humidité (celui de l'AMS ou d'une boîte de séchage) pour l'afficher sur la carte et être prévenu au-dessus de votre limite.
-- **Statistiques.** Filament utilisé et coût des impressions du mois en cours sous forme de capteurs, prêts pour les graphiques de statistiques ; les 12 derniers mois sont dans les attributs. Sur la carte, **Statistiques** répartit les grammes et le coût par matériau, marque ou imprimante, pour un mois, une année ou toute la période.
-- **Alertes de filament bas** quand le total d'une couleur (toutes les bobines de même matériau, couleur et finition) descend à 200 g (réglable), par une notification Home Assistant et sur votre téléphone via l'app Home Assistant.
-- **Export et import CSV.** Enregistrez tout l'inventaire dans un fichier CSV, ou remplissez-le depuis un fichier CSV (Excel, LibreOffice, Google Sheets). Les bobines dont le code est déjà en stock sont mises à jour.
+- **Finds your printer by itself.** It reads the entities of ha-bambulab: print status, print weight and every AMS slot. Entity names in any language work, because it matches them by their internal ids. If it cannot find them, you can pick the entities by hand.
+- **Counts the grams per slot.** When a print finishes, the weight from the slicer is split per AMS slot and subtracted from the spool in that slot. A multicolour print subtracts from every spool it used. Failed, cancelled or stopped prints subtract only the part that was printed, by the print progress (40 % of a 50 g print subtracts about 20 g); you can turn this off in the options. Home Assistant restarts during a print are handled.
+- **Spool swapped during a print?** Change the spool of the slot while printing and the grams are split between the old and the new spool by print progress.
+- **Inventory in Home Assistant.** A *Filament* panel in the sidebar lists your spools (brand, material, colour, finish, net weight, remaining, empty spool weight, price, location, note) with short codes like `A-BLA-BL` (black PLA from Bambu Lab) or `G-RED-SUN-2` (second full spool of red PETG from Sunlu). About 50 well known brands are built in, and you can add your own.
+- **Every common material.** Everyday materials, engineering materials for enclosed printers, high-temperature and support materials, plus materials of your own. The spool editor tells you when a material needs an enclosed printer, a hardened nozzle or drying.
+- **Weigh a spool.** Put it on a kitchen scale and type the weight; the empty spool weight is subtracted (known values for Bambu Lab 250 g, Sunlu 200 g, Prusament 193 g, eSun 220 g, otherwise 200 g; you can save your own per brand).
+- **Spool put into the AMS without the inventory?** If the AMS reports a filament that does not match the spool in the inventory, you get a notification and a problem sensor turns on. The card suggests matching spools ("Is it …?"), and when exactly one spool in stock matches, it is assigned automatically.
+- **It remembers your spools.** When you pick a spool for a slot by hand, the colour the AMS reports (and the RFID chip of a Bambu Lab spool) is remembered, so next time the same spool is recognised exactly, even when you have several of the same colour. A spool added from the AMS gets the Bambu colour name and brand when the AMS reports them.
+- **QR and NFC spool labels.** Every spool has a label with a QR code. Print it, or write the tag to an NFC sticker. Scan it with the Home Assistant app and your phone asks which slot you put the spool into; one tap and the inventory is right. Scanning a spool that is already in a slot also offers *Took it out*.
+- **Import from the Bambu Filament Manager.** If you keep your spools in the Filament Manager of Bambu Handy or Bambu Studio, import them in one go. You see a preview first: new spools, spools you probably already have, and where the weights differ. Nothing in your inventory is ever overwritten, and the last import can be undone.
+- **Check before a print.** When a print starts and a spool has less filament than the print needs, you get a notification right away, not when it runs out.
+- **Print cost.** Every print gets its cost: the filament it used (spool price divided by its net weight) plus the energy (printer power × print time, or the real use measured by the energy sensor of a smart plug).
+- **Time-of-use and dynamic tariffs.** Instead of one fixed price, pick an entity with the current electricity price (Tempo, peak/off-peak, Tibber, Octopus Agile, Nord Pool, ENTSO-E, a template sensor or an `input_number`). The energy of a print is added up minute by minute at the price of that minute, so a print that runs through a tariff change is counted right. Prices per kWh, MWh, Wh and in cents work. When the entity has no number, the fixed price is used. The print record shows the average price (`energy_price_avg`) and where it came from (`energy_price_source`: `entity` or `fixed`).
+- **Drying reminder and humidity.** Set the date a spool was dried in the spool editor (*Today* button). With *Drying reminder after (days)* in the options, a spool in the AMS dried longer ago gets a *Dry it* mark on the card and one notification. Pick a humidity sensor (the AMS humidity or a sensor in your dry box) to see it on the card and get a notification above your limit.
+- **Statistics.** Filament used and print costs of the current month as sensors, ready for statistics graphs; the last 12 months are in the attributes. On the card, **Statistics** splits the grams and the cost by material, brand or printer, for a month, a year or all time.
+- **Low filament warnings** when the total of one colour (all spools of the same material, colour and finish) drops to 200 g (configurable), as a Home Assistant notification and on your phone through the Home Assistant app.
+- **Export and import.** Save the whole inventory as a CSV file, or fill it from a CSV file (Excel, LibreOffice, Google Sheets). Spools whose code is already in stock are updated.
 
-### Imprimantes prises en charge
+### Supported printers
 
-Toutes les imprimantes Bambu Lab prises en charge par ha-bambulab, ouvertes ou fermées, avec ou sans AMS :
+Every Bambu Lab printer that ha-bambulab supports, open or enclosed, with or without AMS:
 
-| Série | Imprimantes |
+| Series | Printers |
 |---|---|
 | A | A1, A1 mini, A2L |
 | P | P1P, P1S, P2S, P3C |
 | X | X1, X1 Carbon, X1E, X2D |
 | H | H2C, H2D, H2D Pro, H2S, H3C |
 
-- **AMS, AMS 2 Pro et AMS Lite** : jusqu'à quatre unités de 4 emplacements (emplacements `1`–`4`, `2-1`–`2-4`, `3-1` …). Chaque unité a son propre cadre sur la carte.
-- **AMS HT** : chaque unité est un emplacement à part (`ht1`, `ht2` …).
-- **Bobines externes** : le support de bobine externe, et sur les imprimantes à deux buses (H2D, H2C, X2D …) la deuxième bobine externe aussi.
-- **AMS 3H (H3C, 9 emplacements) et AMS 3P (P3C, 7 emplacements)** : affichés avec tous leurs emplacements. Le décompte des grammes par emplacement sur ces unités n'est pas encore vérifié sur une vraie imprimante ; si vous en avez une, une capture des attributs du capteur *poids de l'impression* après une impression multicolore aide beaucoup.
-- **Plusieurs imprimantes** dans un même Home Assistant : ajoutez l'intégration une fois par imprimante. Toutes partagent le même inventaire de bobines ; emplacements, impressions, coûts et statistiques mensuelles sont tenus par imprimante. Des impressions simultanées sur plusieurs imprimantes sont comptées séparément.
+- **AMS, AMS 2 Pro and AMS Lite**: up to four units with 4 slots each (slots `1`–`4`, `2-1`–`2-4`, `3-1` …). Each unit gets its own box on the card.
+- **AMS HT**: every unit is a slot of its own (`ht1`, `ht2` …).
+- **External spools**: the external spool holder, and on printers with two nozzles (H2D, H2C, X2D …) the second external spool too.
+- **AMS 3H (H3C, 9 slots) and AMS 3P (P3C, 7 slots)**: shown with all their slots. Counting the grams per slot on these units is not verified on a real printer yet; if you have one, a screenshot of the attributes of the *print weight* sensor after a multicolour print helps a lot ([open an issue](https://github.com/spikerHC/bambu-auto-filament-organiser/issues)).
+- **Several printers** in one Home Assistant: add the integration once per printer. All printers share one spool inventory; slots, prints, costs and monthly statistics are kept per printer. Prints running on several printers at the same time are counted separately.
 
-Testée sur une A1 avec AMS Lite ; les retours sur d'autres imprimantes sont bienvenus.
+It is tested on an A1 with AMS Lite; reports from other printers are welcome.
 
-> **Poids de l'impression sur les firmwares récents.** Les grammes viennent du capteur *poids de l'impression* de ha-bambulab. Sur les firmwares récents (H2D, H2S, P2S et modèles suivants), l'imprimante ne le transmet que si une clé USB ou une carte SD est insérée et que *Stocker les fichiers envoyés sur le stockage externe* est activé dans ses réglages. Sans cela, il n'y a rien à compter. Connecter ha-bambulab avec votre compte Bambu (mode cloud) fournit aussi le poids depuis l'historique des impressions.
+> **Print weight on newer firmware.** The grams come from the *print weight* sensor of ha-bambulab. On newer firmware (H2D, H2S, P2S and later models) the printer only reports it when a USB drive or SD card is inserted and *Store Sent Files on External Storage* is turned on in the printer settings. Without it there is nothing to count. Logging in to ha-bambulab with your Bambu account (cloud mode) also gives the print weight from your print history.
 
-## Carte du tableau de bord
+## Dashboard card
 
-L'intégration apporte sa propre carte, rien d'autre à installer. **Modifier le tableau de bord → Ajouter une carte → Bambu Auto Filament Organiser**. La carte a un éditeur visuel pour le titre, le thème de couleurs et les sections. En YAML :
+The integration brings its own card, nothing else to install. **Edit dashboard → Add card → Bambu Auto Filament Organiser**. The card has a visual editor for the title, the colour scheme and the sections. In YAML:
 
 ```yaml
 type: custom:bambu-filament-organiser-card
-sections: [printer, ams, code, low, shelf, history]   # choisissez et ordonnez ce que vous voulez
+sections: [printer, ams, code, low, shelf, history]   # pick and order what you want
 # title: Filament
 # history_rows: 10
-# scheme: bambu          # default (Home Assistant), bambu (sombre, accent vert) ou bambu_light
-# printer: P1S           # avec plusieurs imprimantes : toujours afficher celle-ci (sinon la carte a un sélecteur)
+# scheme: bambu          # default (Home Assistant), bambu (dark, green accent) or bambu_light
+# printer: P1S           # with several printers: always show this one (otherwise the card has a printer switch)
 ```
 
-- **printer** (Imprimante) : progression en direct, couche, temps restant et heure de fin, coût prévu, grammes de la tâche par emplacement (sur la bobine / encore nécessaires), température de la buse et du plateau, et un avertissement quand une bobine n'aura pas assez de filament.
-- **ams** (AMS et bobine externe) : chaque emplacement de l'AMS et la bobine externe, dessinés comme de vraies bobines dont le filament diminue, avec leur finition (voir [Des bobines qui ressemblent aux vôtres](#des-bobines-qui-ressemblent-aux-vôtres)). L'emplacement en cours d'impression est mis en évidence. Avertissements avec suggestions « Est-ce … ? » et *Nouvelle bobine selon l'AMS*.
-- **code** (Code de bobine) : tapez le code de l'étiquette (par exemple `A-BLA-BL-2`) pour trouver la bobine et la mettre dans un emplacement d'un appui. Un code inconnu ouvre *Ajouter une bobine* avec le matériau et la finition déduits du code.
-- **low** (Bientôt épuisé) : les couleurs au seuil d'alerte ou en dessous.
-- **shelf** (Étagère de bobines) : toutes les bobines groupées par matériau ou par marque, les bobines identiques empilées, avec recherche et filtres par matériau et marque ; touchez une bobine pour ses détails, la peser, la modifier ou la mettre dans un emplacement. *Marques* et *Matériaux* modifient les abréviations des codes et les poids de bobine vide, *Exporter en CSV* et *Importer un CSV* sauvegardent et chargent l'inventaire, *Bambu Filament Manager* importe depuis le cloud Bambu et envoie vers Bambu Studio, *Étiquettes* imprime les étiquettes QR de plusieurs bobines à la fois. Dans les détails d'une bobine, *QR / NFC* affiche et imprime son étiquette.
-- **history** (Impressions) : grammes et coût du mois, impressions récentes avec les grammes par bobine, le coût et un bouton d'annulation, et le bouton **Statistiques**.
+- **printer**: live progress, layer, time left and finish time, expected cost, the grams of the job per slot (on the spool / still needed), nozzle and bed temperature, and a warning when a spool will not have enough filament.
+- **ams**: every AMS slot and the external spool, drawn as real spools whose filament winds down as it runs out, with their finish (see [Spools that look like yours](#spools-that-look-like-yours)). The slot that is printing is highlighted. Warnings with "Is it …?" suggestions and *New spool from AMS*.
+- **code**: type the code from the spool label (for example `A-BLA-BL-2`) to find the spool and put it into a slot with one tap. An unknown code opens *Add spool* with material and finish filled in from the code.
+- **low**: colours at or under the warning limit.
+- **shelf**: all spools grouped by material or by brand, identical spools on one pile, with search and filters by material and brand; tap a spool for details, weighing, editing and moving it to a slot. *Brands* and *Materials* edit code abbreviations and empty spool weights, *Export CSV* and *Import CSV* save and load the inventory, *Bambu Filament Manager* imports from the Bambu cloud, *Labels* prints the QR labels of many spools at once. In the spool details, *QR / NFC* shows and prints the label of one spool.
+- **history**: grams and cost of this month, recent prints with the grams per spool, the cost and an undo button, and the **Statistics** button.
 
-| Statistiques | Rappel de séchage et humidité |
+| Statistics | Drying reminder and humidity |
 |---|---|
-| <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/stats.png" alt="Statistiques : grammes et coût par matériau sur un mois" width="380"> | <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/ams-dry.png" alt="Emplacements de l'AMS avec la mention À sécher sur une bobine séchée il y a longtemps et l'humidité en rouge" width="420"> |
+| <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/stats.png" alt="Statistics: grams and cost per material for one month" width="380"> | <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/ams-dry.png" alt="AMS slots with a Dry it mark on a spool dried long ago and the humidity in red" width="420"> |
 
-Le panneau latéral *Filament* affiche la même carte avec toutes les sections et propose un choix de thème de couleurs dans son en-tête.
+The *Filament* side panel shows the same card with every section and has a colour scheme picker in its header.
 
-| Téléphone | Code de bobine | Éditeur de bobine avec la balance |
+| Phone | Spool code | Spool editor with the scale |
 |---|---|---|
-| <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-phone.png" alt="La carte sur un téléphone" width="260"> | <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/code.png" alt="Une bobine trouvée par son code, avec des boutons pour la mettre dans un emplacement" width="300"> | <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/spool-editor.png" alt="Éditeur de bobine : le poids sur la balance moins la bobine vide donne le filament restant" width="300"> |
+| <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-phone.png" alt="The card on a phone" width="260"> | <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/code.png" alt="A spool found by its code, with buttons to put it into a slot" width="300"> | <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/spool-editor.png" alt="Spool editor: the weight on the scale minus the empty spool gives the remaining filament" width="300"> |
 
-Le thème *Bambu sombre* :
+The *Bambu dark* colour scheme:
 
-![La carte avec le thème Bambu sombre](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-bambu.png)
+![The card in the Bambu dark colour scheme](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-bambu.png)
 
-### Des bobines qui ressemblent aux vôtres
+### Spools that look like yours
 
-Chaque bobine est dessinée comme une bobine réutilisable à quatre fenêtres. Le filament enroulé diminue avec les grammes restants, et sa surface montre la finition choisie dans l'éditeur :
+Every spool is drawn as a reusable spool with four windows. The wound filament shrinks with the grams that are left, and its surface shows the finish you set in the spool editor:
 
-- **Mat, soie, bois, marbre, pierre, galaxie, arc-en-ciel, néon, transparent** : chacune avec sa propre texture (mouchetures, brillance, veinage du bois, veines, paillettes …).
-- **Bicolore** et **tricolore** : filament soie coextrudé avec deux ou trois couleurs côte à côte le long du fil.
-- **Dégradé** : la couleur change sur la longueur, les couches intérieures ont une couleur et les couches extérieures la suivante (deux ou trois couleurs).
+- **Matte, Silk, Wood, Marble, Stone, Galaxy, Rainbow, Neon, Clear**: each with its own texture (speckles, sheen, wood grain, veins, glitter …).
+- **Dual colour** and **Tri-colour**: coextruded silk filament with two or three colours side by side along the strand.
+- **Gradient**: the colour changes along the length, so the inner layers have one colour and the outer layers the next (two or three colours).
 
-Pour les filaments bicolores, tricolores et en dégradé, choisissez la finition et l'éditeur affiche les sélecteurs de deuxième et troisième couleur, avec un petit aperçu. Dans les actions, les couleurs supplémentaires vont dans `colors`, par exemple `colors: "#C8CCD2"` ou `colors: "#FF6A2B,#B0207A"`.
+For dual, tri-colour and gradient filament, choose the finish and the editor shows pickers for the second and third colour, with a small preview. In actions the extra colours go in `colors`, for example `colors: "#C8CCD2"` or `colors: "#FF6A2B,#B0207A"`.
 
-**Piles.** Les bobines non vides de même marque, matériau, finition et couleur forment une pile avec leur nombre (×3), le total de leurs grammes et une barre pour la bobine de devant (celle dans un emplacement, sinon celle qui a le moins de filament ; en rouge sous le seuil d'alerte). Touchez la pile pour l'ouvrir et voir chaque bobine, touchez-la à nouveau pour la refermer.
+**Piles.** Spools of the same brand, material, finish and colour that are not empty lie on one pile with their count (×3), the grams of all of them together and a bar for the spool in front (the one in a slot, otherwise the one with the least left; red under the warning limit). Tap the pile to open it and see every spool, tap it again to close it.
 
-![L'étagère : piles de bobines identiques, finitions de mat à pierre, filaments bicolores, tricolores et en dégradé](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/shelf.png)
+![The spool shelf: piles of identical spools, finishes from matte to stone, dual, tri-colour and gradient filament](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/shelf.png)
 
-| Une pile ouverte | Deuxième et troisième couleur dans l'éditeur |
+| An open pile | Second and third colour in the spool editor |
 |---|---|
-| <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/pile-open.png" alt="Une pile de trois bobines noires ouverte pour montrer chaque bobine" width="520"> | <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/multicolour-editor.png" alt="Éditeur d'un filament tricolore avec les couleurs supplémentaires et un aperçu" width="300"> |
+| <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/pile-open.png" alt="A pile of three black spools opened to show each spool" width="520"> | <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/multicolour-editor.png" alt="Spool editor of a tri-colour filament with the extra colours and a preview" width="300"> |
 
-Sur un grand écran (carte de plus de 1200 px environ), la carte se divise en deux colonnes, avec l'étagère sur toute la largeur en dessous. Pour donner toute la page à la carte, mettez-la dans sa propre vue de type **Panneau (une seule carte)**. Dans une vue Sections, elle prend toute la largeur de sa section. D'autres exemples sont dans [`examples/dashboard-card.yaml`](examples/dashboard-card.yaml).
+On a wide screen (card wider than about 1200 px) the card splits into two columns, with the shelf across the whole width below. To give the card the whole page, put it in its own view with the view type **Panel (single card)**. In a Sections view it takes the full width of its section. More examples are in [`examples/dashboard-card.yaml`](examples/dashboard-card.yaml).
 
-## Étiquettes QR et NFC
+## QR and NFC labels
 
-1. Ouvrez une bobine sur l'étagère et touchez **QR / NFC**. Imprimez l'étiquette (une petite imprimante d'étiquettes ou du papier ordinaire et du scotch conviennent) et collez-la sur la bobine.
-2. Ou écrivez le tag affiché sous le code (par exemple `bfo-a1b2c3d4e5f6`) sur un autocollant NFC dans Home Assistant : **Paramètres → Tags → Ajouter un tag**, saisissez le tag comme identifiant, ouvrez-le dans l'app Home Assistant sur votre téléphone et choisissez **Écrire le tag**.
-3. Quand vous mettez la bobine dans l'AMS, scannez l'étiquette avec l'app Home Assistant. Une notification sur le téléphone qui a scanné liste les emplacements (d'abord l'emplacement libre qui signale le même matériau). Touchez l'emplacement et la bobine est associée.
+1. Open a spool on the shelf and tap **QR / NFC**. Print the label (a small label printer or plain paper and tape both work) and stick it on the spool.
+2. Or write the tag shown under the code (for example `bfo-a1b2c3d4e5f6`) to an NFC sticker in Home Assistant: **Settings → Tags → Add tag**, enter the tag as its id, open it in the Home Assistant app on your phone and choose **Write tag**.
+3. When you put the spool into the AMS, scan the label with the Home Assistant app. A notification on the phone that scanned it lists the slots (the free slot that reports the same material first). Tap the slot and the spool is assigned.
 
-**Toutes les étiquettes d'un coup.** Quand vous montez votre stock, touchez **Étiquettes** sur l'étagère. Toutes les bobines en stock sont cochées (décochez celles dont vous n'avez pas besoin) et vous choisissez la mise en page : une **feuille A4** de 3 × 8 étiquettes à découper (ou à imprimer sur du papier autocollant A4), ou une **imprimante d'étiquettes** avec une étiquette de 62 × 29 mm par bobine. Chaque étiquette porte le code QR, le code de la bobine, les couleurs, le nom, la marque et le poids.
+**All labels at once.** When you set up your stock, tap **Labels** on the shelf. All spools in stock are ticked (untick the ones you do not need) and you choose the layout: an **A4 sheet** with 3 × 8 labels to cut apart (or to print on A4 sticker paper), or a **label printer** with one 62 × 29 mm label per spool. Each label has the QR code, the spool code, the colours, the name, the brand and the weight.
 
-![Une feuille A4 d'étiquettes de bobines avec codes QR](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/labels-sheet.png)
+![An A4 sheet of spool labels with QR codes](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/labels-sheet.png)
 
-La notification va au téléphone qui a scanné le tag. Si Home Assistant ne sait pas lequel c'était, elle va aux téléphones choisis dans *Notifications sur le téléphone* dans les options de l'intégration. Le code imprimé sur une ancienne étiquette (par exemple `A-BLA-BL`) fonctionne aussi comme tag.
+The notification goes to the phone that scanned the tag. If Home Assistant cannot tell which phone it was, it goes to the phones chosen under *Mobile notifications* in the integration options. The code printed on an older label (for example `A-BLA-BL`) works as a tag too.
 
-## Import depuis le Bambu Filament Manager
+## Import from the Bambu Filament Manager
 
-1. Installez **ha-bambulab 3.0** ou plus récent (au moment de l'écriture, une bêta : dans HACS, ouvrez *Bambu Lab*, ⋮ → *Retélécharger* et activez *Afficher les versions bêta*). L'imprimante doit être connectée via le cloud Bambu.
-2. **Paramètres → Appareils et services → Ajouter une intégration → Bambu Lab** et choisissez **Filament Inventory**. Il utilise le compte Bambu de votre imprimante, sans nouvelle connexion. Un capteur *Filament inventory* apparaît.
-3. Sur l'étagère, touchez **Bambu Filament Manager**. Cochez les bobines à ajouter et cliquez sur **Importer**.
+1. Install **ha-bambulab 3.0** or newer (at the time of writing a beta: in HACS open *Bambu Lab*, ⋮ → *Redownload* and turn on *Show beta versions*). The printer has to be connected through the Bambu cloud.
+2. **Settings → Devices & services → Add integration → Bambu Lab** and choose **Filament Inventory**. It uses the Bambu account of your printer; no extra login. A *Filament inventory* sensor appears.
+3. On the shelf tap **Bambu Filament Manager**. Tick the spools to add and press **Import**.
 
-Les bobines qui ressemblent à celles que vous avez déjà (même matériau, couleur et marque) ne sont pas ajoutées, sauf si vous les cochez ; elles sont seulement liées, et le prochain import les ignore. Vos poids ont toujours le dernier mot : quand le Filament Manager a un poids différent, l'aperçu le montre et votre valeur est conservée. **Annuler le dernier import** retire les bobines ajoutées par le dernier import, sauf celles déjà utilisées dans une impression ou mises dans un emplacement. Les actions `filament_manager_preview`, `filament_manager_import` et `filament_manager_undo` font la même chose.
+Spools that look like ones you already have (same material, colour and brand) are not added unless you tick them; they are only linked, so the next import skips them. Your weights always win: where the Filament Manager has a different weight, the preview shows it and your value is kept. **Undo last import** removes the spools the last import added, except the ones you already used in a print or put into a slot. The same is available as the actions `filament_manager_preview`, `filament_manager_import` and `filament_manager_undo`.
 
-**Vérification quotidienne.** Activez *Vérifier le Bambu Filament Manager chaque jour* dans les options. Une fois par jour (10:00), les nouvelles bobines y sont recherchées. Rien n'est ajouté tout seul : vous recevez une notification avec un bouton **Les ajouter** sur votre téléphone, ou vous les ajoutez sur l'étagère comme ci-dessus. Chaque bobine n'est proposée qu'une fois.
+**Daily check.** Turn on *Check the Bambu Filament Manager every day* in the options. Once a day (10:00) new spools there are looked for. Nothing is added on its own: you get a notification with an **Add them** button on your phone, or you add them on the shelf as above. Each spool is offered only once.
 
-## Envoyer les bobines vers Bambu Studio
+## Send spools to Bambu Studio
 
-Dans l'autre sens : les bobines de cet inventaire que le Bambu Filament Manager n'a pas encore y sont créées, pour que **Bambu Studio et Bambu Handy les affichent**.
+The other way round: spools of this inventory that the Bambu Filament Manager does not have yet are created there, so **Bambu Studio and Bambu Handy show them**.
 
-1. L'imprimante doit être connectée **via le cloud Bambu** dans ha-bambulab (pas en LAN seul). Pas de nouvelle connexion : le compte Bambu de l'imprimante est utilisé.
-2. Ouvrez **Bambu Filament Manager** sur l'étagère. **Importez d'abord** : les bobines déjà présentes dans le Filament Manager sont alors seulement liées, pas créées une deuxième fois.
-3. Cliquez sur **Envoyer N bobines** sous *Envoyer vers Bambu Studio*.
+1. The printer has to be connected through the **Bambu cloud** in ha-bambulab (not LAN only). No extra login: the Bambu account of the printer is used.
+2. Open **Bambu Filament Manager** on the shelf. **Import first**: spools that are already in the Filament Manager are then only linked, not created twice.
+3. Press **Send N spools** under *Send to Bambu Studio*.
 
-Chaque bobine envoyée est liée : elle n'est jamais envoyée deux fois et l'import l'ignore. Chaque bobine reçoit un profil de trancheur Bambu Studio : le profil Bambu Lab de la même gamme, sinon le profil Generic du matériau (par exemple Generic PETG pour un PETG Sunlu). Bambu Studio ne propose que les bobines qui ont un profil quand vous configurez un emplacement de l'AMS. Quand tout est envoyé, le bouton devient **Synchroniser avec Bambu Studio** et ajoute le profil aux bobines envoyées sans profil.
+Every spool sent is linked: it is never sent twice and the import skips it. Each spool gets a Bambu Studio slicer profile (the Bambu Lab profile of the same line, else the Generic profile of the material, e.g. Generic PETG for a Sunlu PETG): Bambu Studio only offers spools with a profile when you set up an AMS slot. With everything sent, the button becomes *Sync with Bambu Studio* and adds the profile to spools sent without one. With *Keep the weights in Bambu Studio up to date* in the options, the remaining grams of sent spools are written to the Filament Manager after every print, weighing and undo. The same is available as the action `filament_manager_export`.
 
-**Utiliser une bobine dans Bambu Studio.** Dans l'onglet **Appareil**, cliquez sur un emplacement de l'AMS et choisissez la bobine dans la liste. Bambu ne décompte pas lui-même le filament des bobines d'autres marques : activez **Tenir les poids à jour dans Bambu Studio** dans les options pour que les grammes restants des bobines envoyées soient écrits dans le Filament Manager après chaque impression, pesée ou annulation. L'action `filament_manager_export` fait la même chose que le bouton.
+This uses the **unofficial** Bambu cloud API and may stop working when Bambu changes it. The requests follow [ha-bambu-filaments](https://github.com/Timmes123/ha-bambu-filaments) by Timmes123 (MIT licence).
 
-Cette fonction utilise l'API cloud **non officielle** de Bambu et peut cesser de fonctionner si Bambu la modifie. Les requêtes reprennent celles de [ha-bambu-filaments](https://github.com/Timmes123/ha-bambu-filaments) de Timmes123 (licence MIT).
+## Spool codes
 
-## Codes de bobine
+`<material><variant>-<colour>-<brand>[-n]`
 
-`<matériau><variante>-<couleur>-<marque>[-n]`
+- **Material:** A = PLA, G = PETG, L = PCTG, T = TPU, B = ABS, S = ASA, C = PC, N = PA (N6 = PA6, N12 = PA12, NH = PAHT), Q = PPA, E = PET, F = PPS, Y = PP, M = POM, K = PEEK, J = PEKK, I = PEI, V = PVA, O = BVOH, H = HIPS. Materials of your own use the code start you give them.
+- **Variant:** P = PLA+, K = carbon fibre, F = glass fibre, B = PC-ABS, H = HF, M = matte, S = silk, W = wood, R = marble, G = galaxy, D = rainbow, N = neon, C = clear. Stone, dual, tri-colour and gradient have no letter of their own.
+- **Colour:** the first three letters of the colour name. Colour names in Chinese, Japanese or Russian get English letters (黑色 → `BLA`, 赤 → `RED`).
+- **Brand:** the brand abbreviation (BL = Bambu Lab, PRU = Prusament, POL = Polymaker, SUN = Sunlu …), left out for spools without a brand.
+- A second full spool of the same colour and brand gets `-2`.
 
-- **Matériau :** A = PLA, G = PETG, L = PCTG, T = TPU, B = ABS, S = ASA, C = PC, N = PA (N6 = PA6, N12 = PA12, NH = PAHT), Q = PPA, E = PET, F = PPS, Y = PP, M = POM, K = PEEK, J = PEKK, I = PEI, V = PVA, O = BVOH, H = HIPS. Vos propres matériaux utilisent le début de code que vous leur donnez.
-- **Variante :** P = PLA+, K = fibre de carbone, F = fibre de verre, B = PC-ABS, H = HF, M = mat, S = soie, W = bois, R = marbre, G = galaxie, D = arc-en-ciel, N = néon, C = transparent. Pierre, bicolore, tricolore et dégradé n'ont pas de lettre.
-- **Couleur :** les trois premières lettres du nom de la couleur. Les noms de couleur en chinois, japonais ou russe donnent des lettres anglaises (黑色 → `BLA`, 赤 → `RED`).
-- **Marque :** l'abréviation de la marque (BL = Bambu Lab, PRU = Prusament, POL = Polymaker, SUN = Sunlu …), absente pour les bobines sans marque.
-- Une deuxième bobine pleine de même couleur et marque reçoit `-2`.
+The code is created when you leave the code field empty. Brands of your own get an abbreviation made from the name, which you can change under **Brands** on the shelf or with the `set_brand` action. When you pick another brand for a spool with an automatic code, the code follows (`A-ORA` becomes `A-ORA-ALZ`); the old code printed on a label still finds the spool.
 
-Le code est créé quand vous laissez le champ code vide. Vos propres marques reçoivent une abréviation tirée du nom, que vous pouvez changer dans **Marques** sur l'étagère ou avec l'action `set_brand`. Quand vous choisissez une autre marque pour une bobine à code automatique, le code suit (`A-ORA` devient `A-ORA-ALZ`) ; l'ancien code imprimé sur une étiquette retrouve toujours la bobine.
+## Entities
 
-## Entités
-
-| Entité | Signification |
+| Entity | Meaning |
 |---|---|
-| `sensor.filament_slot_1` …, `sensor.filament_slot_2_1` …, `sensor.filament_slot_ht1` …, `sensor.filament_slot_ext`, `sensor.filament_slot_ext2` | grammes restants sur la bobine de l'emplacement ; attributs : code, matériau, couleur, marque, signalement de l'AMS |
-| `select.filament_slot_N_spool` | quelle bobine de l'inventaire est dans l'emplacement |
-| `binary_sensor.filament_slot_N_check` | allumé quand l'AMS signale un autre filament que l'inventaire |
-| `sensor.filament_stock` | grammes en stock, toutes les bobines dans les attributs |
-| `sensor.filament_low` | nombre de couleurs au seuil ou en dessous, liste dans les attributs |
-| `sensor.filament_last_print` | grammes de la dernière impression, répartis par bobine |
-| `sensor.filament_print_count`, `sensor.filament_unassigned` | impressions enregistrées, grammes qui n'ont pu être rattachés à aucun emplacement |
-| `sensor.filament_print_cost` | coût prévu de l'impression en cours, sinon celui de la dernière (filament, énergie, prix moyen de l'électricité et sa provenance dans les attributs) |
-| `sensor.filament_month_usage`, `sensor.filament_month_cost` | grammes et coût des impressions du mois (remis à zéro le 1er, 12 derniers mois dans les attributs) |
+| `sensor.filament_slot_1` …, `sensor.filament_slot_2_1` …, `sensor.filament_slot_ht1` …, `sensor.filament_slot_ext`, `sensor.filament_slot_ext2` | grams left on the spool in the slot, attributes: code, material, colour, brand, AMS report |
+| `select.filament_slot_N_spool` | which spool from the inventory is in the slot |
+| `binary_sensor.filament_slot_N_check` | on when the AMS reports a different filament than the inventory |
+| `sensor.filament_stock` | grams in stock, all spools in the attributes |
+| `sensor.filament_low` | number of colours at or under the limit, list in the attributes |
+| `sensor.filament_last_print` | grams of the last print, split per spool |
+| `sensor.filament_print_count`, `sensor.filament_unassigned` | recorded prints, grams that could not be matched to a slot |
+| `sensor.filament_print_cost` | expected cost of the running print, otherwise the cost of the last one (filament, energy, average electricity price and its source in the attributes) |
+| `sensor.filament_month_usage`, `sensor.filament_month_cost` | grams and cost of the prints this month (reset on the 1st, last 12 months in the attributes) |
 
 ## Actions
 
-`add_spool`, `update_spool`, `remove_spool`, `assign_slot`, `weigh_spool`, `set_empty_spool_weight`, `set_brand`, `set_material`, `import_spools`, `add_spool_from_slot`, `filament_manager_preview`, `filament_manager_import`, `filament_manager_undo`, `filament_manager_export`, `revert_print`, `get_inventory` (toutes sous `bambu_filament_organiser.`). Avec plusieurs imprimantes, les actions sur les emplacements acceptent un `printer` facultatif (son nom ou son numéro de série) ; sans lui, la première imprimante est utilisée. Elles sont décrites dans **Outils de développement → Actions**.
+`add_spool`, `update_spool`, `remove_spool`, `assign_slot`, `weigh_spool`, `set_empty_spool_weight`, `set_brand`, `set_material`, `import_spools`, `add_spool_from_slot`, `filament_manager_preview`, `filament_manager_import`, `filament_manager_undo`, `filament_manager_export`, `revert_print`, `get_inventory` (all under `bambu_filament_organiser.`). With several printers, the slot actions take an optional `printer` (its name or serial number); without it the first printer is used. They are described in **Developer tools → Actions**.
 
-## Événements
+## Events
 
-- `bambu_filament_organiser_print_recorded` après chaque impression comptée
-- `bambu_filament_organiser_low_filament` quand une couleur passe sous le seuil
-- `bambu_filament_organiser_not_enough_filament` quand une impression démarre et qu'une bobine a moins de filament que nécessaire (`job`, `slots` avec `slot`, `needed_g`, `left_g`)
+- `bambu_filament_organiser_print_recorded` after every counted print
+- `bambu_filament_organiser_low_filament` when a colour drops under the limit
+- `bambu_filament_organiser_not_enough_filament` when a print starts and a spool has less filament than it needs (`job`, `slots` with `slot`, `needed_g`, `left_g`)
 
-## Comment les grammes sont trouvés
+## How the grams are found
 
-1. les poids par emplacement que ha-bambulab publie sur le capteur *poids de l'impression* (calculés par le trancheur),
-2. sinon le seul emplacement indiqué dans le mappage AMS de la tâche,
-3. sinon le seul emplacement actif pendant l'impression,
-4. sinon les grammes sont enregistrés *sans emplacement* et vous recevez une notification.
+1. the per-slot weights ha-bambulab publishes on the *print weight* sensor (from the slicer),
+2. otherwise the single slot in the AMS mapping of the job,
+3. otherwise the single slot that was active during the print,
+4. otherwise the grams are recorded as *without slot* and you get a notification.
 
-Les grammes sont une estimation : le poids du trancheur est calculé, pas mesuré, et une impression arrêtée est comptée selon sa progression (le temps, pas le filament). Pour une valeur exacte, posez la bobine sur une balance de cuisine et utilisez **Peser** dans ses détails ; le poids de la bobine vide est soustrait et les grammes restants prennent la valeur réelle. Une impression comptée à tort peut être annulée avec le bouton d'annulation de l'historique des impressions.
+The grams are an estimate: the slicer weight is calculated, not measured, and a stopped print is counted by its progress (time, not filament). For an exact check, put the spool on a kitchen scale and use **Weigh** in the spool details; the empty spool weight is subtracted and the remaining grams are set to the real value. A wrong print can be taken back with the undo button in the print history.
 
-## Limites
+## Limitations
 
-- Imprimantes Bambu Lab uniquement.
-- L'imprimante n'est jamais pilotée. Les réglages des emplacements de l'AMS (type, couleur) se font toujours dans Bambu Studio ou Bambu Handy.
+- Bambu Lab printers only.
+- The printer is never controlled. AMS slot settings (type, colour) are still set in Bambu Studio or Bambu Handy.
 
-## Aide et retours
+## Help and feedback
 
-Un bug, une fonction qui manque ? Ouvrez une issue sur ce dépôt GitHub. Les corrections de traduction sont les bienvenues aussi.
+Found a bug or missing a feature? Open an [issue](https://github.com/spikerHC/bambu-auto-filament-organiser/issues). Corrections to the translations are welcome too.
 
-## Licence
+## License
 
 MIT
 
-Les codes QR des étiquettes sont générés avec [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) de Kazuhiko Arase (MIT). L'envoi vers Bambu Studio reprend les requêtes de [ha-bambu-filaments](https://github.com/Timmes123/ha-bambu-filaments) de Timmes123 (MIT).
+QR codes on spool labels are made with [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase (MIT).
