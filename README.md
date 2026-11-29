@@ -1,4 +1,4 @@
-# Bambu Auto Filament Organiser
+# Gestion bobine Bambu Lab
 
 [![Release](https://img.shields.io/github/v/release/frederic76430/gestion-bobine-bambulab)](https://github.com/frederic76430/gestion-bobine-bambulab/releases/latest)
 
@@ -16,9 +16,9 @@ Pas d'entrées auxiliaires, pas d'automatisations, pas de YAML : installez-le de
 
 1. Dans **HACS**, ouvrez le menu **⋮ → Dépôts personnalisés**.
 2. Collez l'adresse `https://github.com/frederic76430/gestion-bobine-bambulab`, choisissez le type **Intégration** et cliquez sur **Ajouter**.
-3. Cherchez **Bambu Auto Filament Organiser** dans HACS (celui de ce dépôt), cliquez sur **Télécharger** et choisissez la dernière version.
+3. Cherchez **Gestion bobine Bambu Lab** dans HACS (celui de ce dépôt), cliquez sur **Télécharger** et choisissez la dernière version.
 4. Redémarrez Home Assistant.
-5. **Paramètres → Appareils et services → Ajouter une intégration → Bambu Auto Filament Organiser.**
+5. **Paramètres → Appareils et services → Ajouter une intégration → Gestion bobine Bambu Lab.**
 
 Les mises à jour apparaissent dans HACS comme pour toute autre intégration, à chaque nouvelle release de ce dépôt. Vos bobines et vos réglages sont conservés.
 
@@ -88,7 +88,7 @@ Testée sur une A1 avec AMS Lite ; les retours sur d'autres imprimantes sont bie
 
 ## Carte du tableau de bord
 
-L'intégration apporte sa propre carte, rien d'autre à installer. **Modifier le tableau de bord → Ajouter une carte → Bambu Auto Filament Organiser**. La carte a un éditeur visuel pour le titre, le thème de couleurs et les sections. En YAML :
+L'intégration apporte sa propre carte, rien d'autre à installer. **Modifier le tableau de bord → Ajouter une carte → Gestion bobine Bambu Lab**. La carte a un éditeur visuel pour le titre, le thème de couleurs et les sections. En YAML :
 
 ```yaml
 type: custom:bambu-filament-organiser-card

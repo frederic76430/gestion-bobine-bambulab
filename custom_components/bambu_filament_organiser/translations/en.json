@@ -168,7 +168,7 @@
   },
   "exceptions": {
     "not_loaded": {
-      "message": "Bambu Auto Filament Organiser is not set up."
+      "message": "Gestion bobine Bambu Lab is not set up."
     },
     "spool_not_found": {
       "message": "Spool {spool} was not found in the inventory."

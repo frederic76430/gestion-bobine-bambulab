@@ -1,9 +1,10 @@
-"""Constants for Bambu Auto Filament Organiser."""
+"""Constants for Gestion bobine Bambu Lab."""
 
 from __future__ import annotations
 
 DOMAIN = "bambu_filament_organiser"
-NAME = "Bambu Auto Filament Organiser"
+NAME = "Gestion bobine Bambu Lab"
+OLD_NAME = "Bambu Auto Filament Organiser"  # name of 0.10.1 and older, still in the title of their entries
 BAMBU_DOMAIN = "bambu_lab"
 
 STORAGE_KEY = DOMAIN

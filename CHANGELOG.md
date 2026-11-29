@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.10.2
+
+- L'intégration s'appelle **Gestion bobine Bambu Lab** partout : Appareils et services, HACS, nom de l'appareil et des entités, choix des cartes. Les identifiants des entités (`sensor.filament_slot_1` …) ne changent pas.
+- Le titre d'une entrée créée sous l'ancien nom est renommé au démarrage, avec le nom de l'imprimante au lieu de son numéro de série.
+
+## 0.10.1
+
+- Le panneau latéral s'appelle **Gestion bobine Bambu Lab** et affiche à droite du titre le nombre de bobines en stock et leur poids total (par exemple « 36 bobines · 22,5 kg »).
+
 ## 0.10.0
 
 - **Synchronisation dans les deux sens avec Bambu Studio** en un seul bouton : import des bobines créées dans Bambu Studio (les bobines probablement déjà présentes sont seulement liées), envoi des bobines d'ici, archivage des bobines supprimées là-bas, poids de Home Assistant écrits là-bas.

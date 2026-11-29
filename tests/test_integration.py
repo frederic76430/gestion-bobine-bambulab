@@ -250,8 +250,8 @@ async def test_panel_websocket_and_names(hass: HomeAssistant, bambu, hass_ws_cli
     await svc(hass, "update_spool", {"spool": "A-CIE", "remaining_g": 333})
     msg = await client.receive_json()
     assert msg["event"]["spools"][0]["remaining_g"] == 333
-    assert hass.states.get("sensor.filament_slot_1").attributes["friendly_name"] == "Bambu Auto Filament Organiser Slot 1"
-    assert hass.states.get("sensor.filament_slot_ext").attributes["friendly_name"] == "Bambu Auto Filament Organiser External spool"
+    assert hass.states.get("sensor.filament_slot_1").attributes["friendly_name"] == "Gestion bobine Bambu Lab Slot 1"
+    assert hass.states.get("sensor.filament_slot_ext").attributes["friendly_name"] == "Gestion bobine Bambu Lab External spool"
 
 
 async def test_adding_spool_into_slot_clears_check(hass: HomeAssistant, bambu) -> None:

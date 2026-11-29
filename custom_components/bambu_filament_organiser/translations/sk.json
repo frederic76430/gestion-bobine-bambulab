@@ -168,7 +168,7 @@
   },
   "exceptions": {
     "not_loaded": {
-      "message": "Bambu Auto Filament Organiser nie je nastavený."
+      "message": "Gestion bobine Bambu Lab nie je nastavený."
     },
     "spool_not_found": {
       "message": "Cievka {spool} sa v sklade nenašla."

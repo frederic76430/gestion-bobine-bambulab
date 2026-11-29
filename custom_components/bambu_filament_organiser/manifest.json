@@ -1,6 +1,6 @@
 {
   "domain": "bambu_filament_organiser",
-  "name": "Bambu Auto Filament Organiser",
+  "name": "Gestion bobine Bambu Lab",
   "after_dependencies": [
     "bambu_lab",
     "mobile_app",
@@ -23,5 +23,5 @@
   "requirements": [
     "curl_cffi>=0.13.0"
   ],
-  "version": "0.10.0"
+  "version": "0.10.2"
 }

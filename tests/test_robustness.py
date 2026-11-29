@@ -39,3 +39,11 @@ async def test_nfc_scan_from_a_renamed_phone(hass: HomeAssistant, bambu) -> None
     hass.bus.async_fire("tag_scanned", {"tag_id": f"bfo-{spool['id']}", "device_id": phone.id})
     await hass.async_block_till_done()
     assert len(calls) == 1
+
+
+async def test_old_entry_title_gets_the_new_name(hass: HomeAssistant, bambu) -> None:
+    entry = await setup(hass, bambu)
+    hass.config_entries.async_update_entry(entry, title="Bambu Auto Filament Organiser (03919C431400319)")
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.title.startswith("Gestion bobine Bambu Lab (") and "03919C431400319" not in entry.title

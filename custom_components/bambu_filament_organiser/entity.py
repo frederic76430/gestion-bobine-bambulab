@@ -24,7 +24,7 @@ class FilamentEntity(Entity):
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, manager.entry.entry_id)},
             name=NAME if manager.is_primary else f"{NAME} ({manager.printer_name})",
-            manufacturer="Bambu Auto Filament Organiser",
+            manufacturer="Gestion bobine Bambu Lab",
             model=manager.entry.data.get(CONF_PRINTER_NAME) or "Bambu Lab",
             entry_type=DeviceEntryType.SERVICE,
         )

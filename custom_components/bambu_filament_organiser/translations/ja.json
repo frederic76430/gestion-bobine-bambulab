@@ -168,7 +168,7 @@
   },
   "exceptions": {
     "not_loaded": {
-      "message": "Bambu Auto Filament Organiser が設定されていません。"
+      "message": "Gestion bobine Bambu Lab が設定されていません。"
     },
     "spool_not_found": {
       "message": "在庫にスプール {spool} が見つかりません。"

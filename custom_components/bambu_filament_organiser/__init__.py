@@ -1,18 +1,23 @@
-"""Bambu Auto Filament Organiser: filament inventory that counts down grams after every print."""
+"""Gestion bobine Bambu Lab: filament inventory that counts down grams after every print."""
 
 from __future__ import annotations
 
 import logging
-from pathlib import Path
 import time
+from pathlib import Path
 from typing import Any
 
 import voluptuous as vol
-
 from homeassistant.components import frontend, panel_custom, websocket_api
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse, callback
+from homeassistant.core import (
+    HomeAssistant,
+    ServiceCall,
+    ServiceResponse,
+    SupportsResponse,
+    callback,
+)
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
@@ -24,6 +29,8 @@ from .const import (
     CONF_BAMBU_ENTRY,
     CONF_ENTITIES,
     DOMAIN,
+    NAME,
+    OLD_NAME,
     PANEL_URL,
     PLATFORMS,
     REQUIRED_ROLES,
@@ -286,7 +293,7 @@ async def ws_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConn
         except ServiceValidationError:
             mgr = _manager(hass)
     except ServiceValidationError:
-        connection.send_error(msg["id"], "not_loaded", "Bambu Auto Filament Organiser is not set up")
+        connection.send_error(msg["id"], "not_loaded", "Gestion bobine Bambu Lab is not set up")
         return
 
     # the whole inventory goes out at most once a second: a running print changes something
@@ -336,6 +343,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: FilamentConfigEntry) -> 
     manager = FilamentManager(hass, entry)
     await manager.async_load()
     entry.runtime_data = manager
+    if entry.title.startswith(OLD_NAME):
+        # set up under the old name: the new name, with the printer's name instead of its serial number
+        hass.config_entries.async_update_entry(entry, title=f"{NAME} ({manager.printer_name})")
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     await _register_panel(hass)

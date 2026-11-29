@@ -1,4 +1,4 @@
-"""Config and options flow for Bambu Auto Filament Organiser."""
+"""Config and options flow for Gestion bobine Bambu Lab."""
 
 from __future__ import annotations
 

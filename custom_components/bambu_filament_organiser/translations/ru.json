@@ -168,7 +168,7 @@
   },
   "exceptions": {
     "not_loaded": {
-      "message": "Bambu Auto Filament Organiser не настроен."
+      "message": "Gestion bobine Bambu Lab не настроен."
     },
     "spool_not_found": {
       "message": "Катушка {spool} не найдена на складе."

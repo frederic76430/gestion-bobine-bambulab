@@ -1,4 +1,4 @@
-// Bambu Auto Filament Organiser – dashboard card (also used by the side panel)
+// Gestion bobine Bambu Lab – dashboard card (also used by the side panel)
 // type: custom:bambu-filament-organiser-card
 // sections: [printer, ams, code, low, shelf, history]   (default: all)
 const DOMAIN = "bambu_filament_organiser";
@@ -1423,5 +1423,5 @@ if (!customElements.get(TAG)) {
   customElements.define(TAG, FilamentOrganiserCard);
   customElements.define(TAG + "-editor", FilamentOrganiserCardEditor);
   window.customCards = window.customCards || [];
-  window.customCards.push({type: TAG, name: "Bambu Auto Filament Organiser", description: "Live print, AMS slots, spool codes, low colours and the spool shelf.", preview: false, documentationURL: "https://github.com/frederic76430/gestion-bobine-bambulab"});
+  window.customCards.push({type: TAG, name: "Gestion bobine Bambu Lab", description: "Live print, AMS slots, spool codes, low colours and the spool shelf.", preview: false, documentationURL: "https://github.com/frederic76430/gestion-bobine-bambulab"});
 }
