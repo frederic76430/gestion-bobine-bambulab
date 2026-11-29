@@ -173,7 +173,7 @@ Dans l'autre sens : les bobines de cet inventaire que le Bambu Filament Manager 
 
 Chaque bobine envoyée est liée : elle n'est jamais envoyée deux fois et l'import l'ignore. Chaque bobine reçoit un profil de trancheur Bambu Studio : le profil Bambu Lab de la même gamme, sinon le profil Generic du matériau (par exemple Generic PETG pour un PETG Sunlu). Bambu Studio ne propose que les bobines qui ont un profil quand vous configurez un emplacement de l'AMS. Quand tout est envoyé, le bouton devient **Synchroniser avec Bambu Studio**. Home Assistant sert alors de référence :
 
-- une bobine supprimée dans Bambu Studio est **archivée** dans Home Assistant (retirée de l'étagère et de son emplacement, son historique est conservé ; pour la récupérer : action `update_spool` avec `archived: false`) ;
+- une bobine supprimée dans Bambu Studio est **archivée** dans Home Assistant (retirée de l'étagère et de son emplacement, son historique est conservé ; pour la récupérer, cochez **archivées** sur l'étagère, ouvrez la bobine et cliquez sur **Restaurer**) ;
 - un poids différent dans Bambu Studio (bobine vidée ou modifiée là-bas) est remis à la valeur de Home Assistant ;
 - les bobines envoyées sans profil reçoivent leur profil.
 

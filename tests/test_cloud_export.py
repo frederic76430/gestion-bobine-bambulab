@@ -180,6 +180,11 @@ async def test_sync_archives_deleted_spools_and_fixes_weights(hass: HomeAssistan
     gone = next(s for s in inv["spools"] if s["id"] == black["id"])
     assert gone["archived"] and not gone.get("fm_id") and gone["slot"] is None
 
+    # restored here (Restore button of the card): the next sync sends it to Bambu Studio again
+    await svc(hass, "update_spool", {"spool": black["id"], "archived": False})
+    res = await svc(hass, "filament_manager_export", {}, True)
+    assert res["linked"] == 1 and len(cloud.created) == 3 and cloud.created[-1]["filamentName"] == "PLA"
+
     # an empty answer of the cloud archives nothing
     cloud.spools.clear()
     res = await svc(hass, "filament_manager_export", {}, True)
