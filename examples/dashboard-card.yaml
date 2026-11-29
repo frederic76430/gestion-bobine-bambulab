@@ -1,0 +1,7 @@
+# Card that comes with the integration (no extra install). Edit dashboard → Add card → Manual:
+type: custom:bambu-filament-organiser-card
+sections: [printer, ams, code, low, shelf, history]
+
+# Smaller variant for a phone dashboard:
+# type: custom:bambu-filament-organiser-card
+# sections: [printer, ams, code, low]

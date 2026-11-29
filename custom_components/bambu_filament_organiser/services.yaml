@@ -1,0 +1,235 @@
+add_spool:
+  fields:
+    printer:
+      example: "Bambu Lab P1S"
+      selector:
+        text:
+    code: &code
+      selector:
+        text:
+    brand: &brand
+      example: Bambu Lab
+      selector:
+        text:
+    material: &material
+      example: PLA
+      selector:
+        select:
+          custom_value: true
+          options: [PLA, PLA+, PLA Matte, PLA Silk, PLA Wood, PLA Marble, PLA-CF, PLA HF, PETG, PETG HF, PETG-CF, PCTG, TPU, ABS, ABS-GF, ASA, ASA-CF, PC, PC-CF, PC-ABS, PA, PA-CF, PA6-CF, PA6-GF, PA12-CF, PAHT-CF, PPA-CF, PET-CF, PPS, PPS-CF, PP, PP-GF, POM, PEEK, PEKK, PEI, PVA, BVOH, HIPS, Other]
+    color_name: &color_name
+      example: Black
+      selector:
+        text:
+    color: &color
+      selector:
+        color_rgb:
+    finish: &finish
+      selector:
+        select:
+          translation_key: finish
+          options: [matte, silk, wood, marble, stone, galaxy, rainbow, neon, clear, dual, tri, gradient]
+    colors: &colors
+      example: "#D4A640,#C8CCD2"
+      selector:
+        text:
+    dried: &dried
+      example: "2026-11-28"
+      selector:
+        date:
+    net_g: &net_g
+      default: 1000
+      selector:
+        number: {min: 0, max: 10000, step: 1, unit_of_measurement: g, mode: box}
+    remaining_g: &remaining_g
+      selector:
+        number: {min: 0, max: 10000, step: 1, unit_of_measurement: g, mode: box}
+    gross_g: &gross_g
+      selector:
+        number: {min: 0, max: 15000, step: 1, unit_of_measurement: g, mode: box}
+    tare_g: &tare_g
+      selector:
+        number: {min: 0, max: 2000, step: 1, unit_of_measurement: g, mode: box}
+    price: &price
+      selector:
+        number: {min: 0, max: 1000, step: 0.01, mode: box}
+    location: &location
+      selector:
+        text:
+    low_g: &low_g
+      selector:
+        number: {min: 0, max: 5000, step: 10, unit_of_measurement: g, mode: box}
+    note: &note
+      selector:
+        text:
+          multiline: true
+    slot: &slot
+      example: "1"
+      selector:
+        text:
+update_spool:
+  fields:
+    printer:
+      example: "Bambu Lab P1S"
+      selector:
+        text:
+    spool: &spool
+      required: true
+      example: A-CIE
+      selector:
+        text:
+    code: *code
+    brand: *brand
+    material: *material
+    color_name: *color_name
+    color: *color
+    finish: *finish
+    colors: *colors
+    dried: *dried
+    net_g: *net_g
+    remaining_g: *remaining_g
+    gross_g: *gross_g
+    tare_g: *tare_g
+    price: *price
+    location: *location
+    low_g: *low_g
+    note: *note
+    slot: *slot
+    empty:
+      selector:
+        boolean:
+    archived:
+      selector:
+        boolean:
+remove_spool:
+  fields:
+    spool: *spool
+    delete:
+      default: false
+      selector:
+        boolean:
+assign_slot:
+  fields:
+    printer:
+      example: "Bambu Lab P1S"
+      selector:
+        text:
+    slot:
+      required: true
+      example: "1"
+      selector:
+        text:
+    spool:
+      example: A-CIE
+      selector:
+        text:
+weigh_spool:
+  fields:
+    spool: *spool
+    gross_g:
+      required: true
+      selector:
+        number: {min: 0, max: 15000, step: 1, unit_of_measurement: g, mode: box}
+    tare_g: *tare_g
+    remember_tare:
+      default: false
+      selector:
+        boolean:
+set_empty_spool_weight:
+  fields:
+    brand:
+      required: true
+      example: Bambu Lab
+      selector:
+        text:
+    tare_g:
+      required: true
+      selector:
+        number: {min: 0, max: 2000, step: 1, unit_of_measurement: g, mode: box}
+import_spools:
+  fields:
+    spools:
+      required: true
+      example: '[{"code": "A-CIE-BL", "brand": "Bambu Lab", "material": "PLA", "color_name": "Black", "color": "#000000", "remaining_g": 800}]'
+      selector:
+        object:
+    update_existing:
+      default: true
+      selector:
+        boolean:
+filament_manager_preview:
+filament_manager_import:
+  fields:
+    add:
+      example: '["66f0c1a2b3"]'
+      selector:
+        object:
+    link:
+      example: '{"66f0c1a2b4": "a1b2c3d4e5f6"}'
+      selector:
+        object:
+filament_manager_undo:
+filament_manager_export:
+  fields:
+    spools:
+      example: A-BLA-BL
+      selector:
+        text:
+          multiple: true
+set_brand:
+  fields:
+    brand:
+      required: true
+      example: Plastspaw
+      selector:
+        text:
+    abbreviation:
+      example: PSP
+      selector:
+        text:
+    tare_g:
+      selector:
+        number: {min: 0, max: 2000, step: 1, unit_of_measurement: g, mode: box}
+set_material:
+  fields:
+    material:
+      required: true
+      example: PEBA
+      selector:
+        text:
+    code_prefix:
+      example: PEB
+      selector:
+        text:
+    remove:
+      default: false
+      selector:
+        boolean:
+add_spool_from_slot:
+  fields:
+    printer:
+      example: "Bambu Lab P1S"
+      selector:
+        text:
+    slot:
+      required: true
+      example: "1"
+      selector:
+        text:
+    remaining_g: *remaining_g
+    brand: *brand
+revert_print:
+  fields:
+    printer:
+      example: "Bambu Lab P1S"
+      selector:
+        text:
+    print_id:
+      selector:
+        text:
+get_inventory:
+  fields:
+    printer:
+      example: "Bambu Lab P1S"
+      selector:
+        text:

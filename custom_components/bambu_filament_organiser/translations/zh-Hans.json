@@ -1,0 +1,584 @@
+{
+  "config": {
+    "step": {
+      "no_printer": {
+        "title": "未找到拓竹打印机",
+        "description": "未找到 Bambu Lab 集成（ha-bambulab），或其中还没有打印机。请先通过 HACS 安装，或继续并手动选择打印机实体。"
+      },
+      "pick": {
+        "title": "选择打印机",
+        "description": "找到多台 Bambu Lab 打印机。请选择要统计耗材的那一台。",
+        "data": {
+          "printer": "打印机"
+        }
+      },
+      "confirm": {
+        "title": "已找到打印机",
+        "description": "已自动找到 **{printer}**。\n\n打印状态：`{status}`\n打印重量：`{weight}`\nAMS 槽位（{count}）：\n{trays}\n\n每次打印的克数将从打印所用槽位中的料盘扣除。",
+        "data": {
+          "use_found": "使用找到的实体"
+        },
+        "data_description": {
+          "use_found": "关闭后可手动选择实体。"
+        }
+      },
+      "manual": {
+        "title": "选择打印机实体",
+        "description": "选择 Bambu Lab 集成的传感器。打印状态和打印重量为必填项，另外至少需要一个 AMS 槽位。",
+        "data": {
+          "printer_name": "打印机名称",
+          "print_status": "打印状态",
+          "print_weight": "打印重量",
+          "print_progress": "打印进度",
+          "subtask_name": "任务名称",
+          "active_tray": "当前槽位",
+          "tray_1": "AMS 槽位 1",
+          "tray_2": "AMS 槽位 2",
+          "tray_3": "AMS 槽位 3",
+          "tray_4": "AMS 槽位 4",
+          "tray_ext": "外挂料盘"
+        }
+      }
+    },
+    "error": {
+      "no_trays": "请至少选择一个 AMS 槽位或外挂料盘。"
+    },
+    "abort": {
+      "already_configured": "找到的所有打印机都已设置。每台打印机添加一次，所有打印机共用一个料盘库存。",
+      "single_instance_allowed": "目前仅支持一台打印机。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Filament Organiser 设置",
+        "data": {
+          "low_threshold": "某颜色低于多少时提醒（g）",
+          "notify_targets": "手机通知",
+          "persistent_notification": "Home Assistant 内通知",
+          "auto_assign": "自动分配料盘",
+          "count_failed": "统计失败和取消的打印",
+          "check_before_print": "打印前检查耗材",
+          "energy_price": "每 kWh 电价",
+          "energy_price_entity": "电价实体（可选）",
+          "printer_power": "打印机平均功率（W）",
+          "energy_sensor": "打印机插座的电能计量（可选）",
+          "fm_daily": "每天检查 Bambu 耗材管理器",
+          "dry_days": "烘干提醒间隔（天）",
+          "humidity_sensor": "湿度传感器（可选）",
+          "humidity_max": "最高湿度（%）",
+          "fm_sync": "在 Bambu Studio 中保持重量最新"
+        },
+        "data_description": {
+          "low_threshold": "同一颜色（材料、颜色和表面相同的所有料盘）的总克数降到此值时发出提醒。",
+          "notify_targets": "手机上 Home Assistant 应用的通知服务，例如 mobile_app_iphone。",
+          "persistent_notification": "在 Home Assistant 通知列表中显示提醒。",
+          "auto_assign": "当 AMS 报告的耗材与库存中的某个料盘明确匹配时，自动将该料盘放入槽位。",
+          "count_failed": "按打印进度扣除停止前已打印的耗材。克数为估算值；如需准确数值，请称量料盘。",
+          "check_before_print": "打印开始时，如果某个料盘的耗材少于打印所需，会立即收到通知。",
+          "energy_price": "用于打印成本中的电费部分，货币为 Home Assistant 中设置的货币。",
+          "energy_price_entity": "包含当前每 kWh 电价的传感器或数值，适用于分时或动态电价（Tempo、峰谷电价、Tibber、Nord Pool 等）。打印的能耗按分钟以当时的电价累加。支持每 kWh、MWh、Wh 及以分为单位。没有数值时使用上面的固定电价。",
+          "printer_power": "未设置电能计量时使用。Bambu Lab A1 或 P1 打印 PLA 时平均约 100 W。",
+          "energy_sensor": "打印机所接智能插座的电能传感器（kWh）。设置后会测量每次打印的实际耗电量。",
+          "fm_daily": "每天一次（10:00）检查耗材管理器中的新料盘。您会收到带添加按钮的通知；不会自动添加。",
+          "dry_days": "在料盘编辑器中填写的烘干日期之后经过这么多天，提醒烘干 AMS 中的料盘。0 表示关闭。",
+          "humidity_sensor": "耗材处的湿度，例如 AMS 湿度或干燥箱中的传感器。显示在卡片上，湿度过高时发送通知。",
+          "humidity_max": "高于此湿度时发送通知。",
+          "fm_sync": "每次打印和称重后，已发送到 Bambu Studio 的料盘剩余克数也会写入 Bambu 耗材管理器。使用非官方的 Bambu 云 API。"
+        }
+      }
+    }
+  },
+  "selector": {
+    "printer": {
+      "options": {
+        "manual": "手动选择实体"
+      }
+    },
+    "finish": {
+      "options": {
+        "matte": "哑光",
+        "silk": "丝绸",
+        "wood": "木纹",
+        "marble": "大理石",
+        "galaxy": "星空",
+        "rainbow": "彩虹",
+        "neon": "荧光",
+        "clear": "透明",
+        "stone": "石纹",
+        "dual": "双色",
+        "tri": "三色",
+        "gradient": "渐变"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "slot": {
+        "name": "槽位 {slot}"
+      },
+      "slot_ext": {
+        "name": "外挂料盘{n}"
+      },
+      "stock": {
+        "name": "库存耗材"
+      },
+      "low": {
+        "name": "即将用完的颜色"
+      },
+      "last_print": {
+        "name": "上次打印"
+      },
+      "print_count": {
+        "name": "已记录的打印"
+      },
+      "unassigned": {
+        "name": "未分配槽位的耗材"
+      },
+      "print_cost": {
+        "name": "打印成本"
+      },
+      "month_usage": {
+        "name": "本月耗材"
+      },
+      "month_cost": {
+        "name": "本月打印成本"
+      }
+    },
+    "select": {
+      "spool": {
+        "name": "槽位 {slot} 中的料盘"
+      },
+      "spool_ext": {
+        "name": "外挂料架上的料盘{n}"
+      }
+    },
+    "binary_sensor": {
+      "mismatch": {
+        "name": "槽位 {slot} 检查"
+      },
+      "mismatch_ext": {
+        "name": "外挂料盘 {n} 检查"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Bambu Auto Filament Organiser 尚未设置。"
+    },
+    "spool_not_found": {
+      "message": "库存中找不到料盘 {spool}。"
+    },
+    "bad_number": {
+      "message": "{field} 必须是大于或等于 0 的数字。"
+    },
+    "brand_required": {
+      "message": "请输入品牌。"
+    },
+    "slot_empty": {
+      "message": "槽位 {slot} 为空，或 AMS 没有报告其耗材。"
+    },
+    "unknown_slot": {
+      "message": "未知槽位 {slot}。可用：{slots}。"
+    },
+    "print_not_found": {
+      "message": "找不到可撤销的打印。"
+    },
+    "bad_abbr": {
+      "message": "缩写 {abbr} 无效。请使用 1 到 4 个字母或数字，且至少包含一个字母。"
+    },
+    "abbr_taken": {
+      "message": "缩写 {abbr} 已被 {brand} 使用。"
+    },
+    "material_required": {
+      "message": "请输入材料。"
+    },
+    "material_builtin": {
+      "message": "{material} 已在材料列表中。"
+    },
+    "fm_not_found": {
+      "message": "未找到 Bambu 耗材管理器。请在 Bambu Lab 集成（3.0 或更高版本）中添加 Filament Inventory 条目。"
+    },
+    "fm_nothing_to_undo": {
+      "message": "没有可撤销的导入。"
+    },
+    "printer_not_found": {
+      "message": "未找到打印机 {printer}。打印机：{printers}。"
+    },
+    "cloud_no_token": {
+      "message": "未找到 Bambu 云账户。请在 Bambu Lab 集成中通过 Bambu 云连接打印机（不是仅局域网）。"
+    },
+    "cloud_auth": {
+      "message": "Bambu 云拒绝了 Bambu Lab 集成的登录。请在 Bambu Lab 集成中重新配置打印机后重试。"
+    },
+    "cloud_error": {
+      "message": "Bambu 云的响应不符合预期：{error}"
+    }
+  },
+  "services": {
+    "add_spool": {
+      "name": "添加料盘",
+      "description": "向耗材库存添加一个料盘。代码留空时会自动生成。",
+      "fields": {
+        "printer": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时使用：打印机名称、序列号或条目 ID。留空则使用第一台打印机。"
+        },
+        "code": {
+          "name": "代码",
+          "description": "简短的料盘代码，例如 A-BLA-BL。留空时自动生成。自动代码会随品牌的更改而变化（A-BLA 变为 A-BLA-BL），旧代码仍能找到该料盘。"
+        },
+        "brand": {
+          "name": "品牌",
+          "description": "制造商，例如 Bambu Lab、Sunlu、Prusament。"
+        },
+        "material": {
+          "name": "材料",
+          "description": "PLA、PETG、ASA…"
+        },
+        "color_name": {
+          "name": "颜色名称",
+          "description": "颜色的名称，例如 黑色。"
+        },
+        "color": {
+          "name": "颜色",
+          "description": "耗材的颜色。"
+        },
+        "finish": {
+          "name": "表面",
+          "description": "耗材的表面效果。"
+        },
+        "colors": {
+          "name": "更多颜色",
+          "description": "双色、三色或渐变耗材的第二和第三种颜色，用逗号分隔的十六进制值，例如 #D4A640,#C8CCD2。"
+        },
+        "dried": {
+          "name": "烘干日期",
+          "description": "料盘最近一次烘干的日期（YYYY-MM-DD）。"
+        },
+        "net_g": {
+          "name": "净重",
+          "description": "满盘时的耗材重量。"
+        },
+        "remaining_g": {
+          "name": "剩余",
+          "description": "料盘上剩余的耗材。"
+        },
+        "gross_g": {
+          "name": "秤上重量",
+          "description": "秤上带耗材的料盘重量。会扣除空盘重量。"
+        },
+        "tare_g": {
+          "name": "空盘重量",
+          "description": "空料盘的重量。留空：使用该品牌的已知值或 200 g。"
+        },
+        "price": {
+          "name": "价格",
+          "description": "料盘的价格。"
+        },
+        "location": {
+          "name": "存放位置",
+          "description": "料盘存放的地方。"
+        },
+        "low_g": {
+          "name": "自定义提醒阈值",
+          "description": "此颜色使用自己的提醒阈值，而不是通用阈值。"
+        },
+        "note": {
+          "name": "备注",
+          "description": "任意备注。"
+        },
+        "slot": {
+          "name": "槽位",
+          "description": "AMS 槽位：1–4，AMS 2 用 2-1，外挂料盘用 ext。留空则清空。"
+        }
+      }
+    },
+    "update_spool": {
+      "name": "修改料盘",
+      "description": "修改库存中料盘的信息。",
+      "fields": {
+        "printer": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时使用：打印机名称、序列号或条目 ID。留空则使用第一台打印机。"
+        },
+        "spool": {
+          "name": "料盘",
+          "description": "料盘代码（例如 A-BLA-BL）或 id。"
+        },
+        "code": {
+          "name": "代码",
+          "description": "简短的料盘代码，例如 A-BLA-BL。留空时自动生成。自动代码会随品牌的更改而变化（A-BLA 变为 A-BLA-BL），旧代码仍能找到该料盘。"
+        },
+        "brand": {
+          "name": "品牌",
+          "description": "制造商，例如 Bambu Lab、Sunlu、Prusament。"
+        },
+        "material": {
+          "name": "材料",
+          "description": "PLA、PETG、ASA…"
+        },
+        "color_name": {
+          "name": "颜色名称",
+          "description": "颜色的名称，例如 黑色。"
+        },
+        "color": {
+          "name": "颜色",
+          "description": "耗材的颜色。"
+        },
+        "finish": {
+          "name": "表面",
+          "description": "耗材的表面效果。"
+        },
+        "colors": {
+          "name": "更多颜色",
+          "description": "双色、三色或渐变耗材的第二和第三种颜色，用逗号分隔的十六进制值，例如 #D4A640,#C8CCD2。"
+        },
+        "dried": {
+          "name": "烘干日期",
+          "description": "料盘最近一次烘干的日期（YYYY-MM-DD）。"
+        },
+        "net_g": {
+          "name": "净重",
+          "description": "满盘时的耗材重量。"
+        },
+        "remaining_g": {
+          "name": "剩余",
+          "description": "料盘上剩余的耗材。"
+        },
+        "gross_g": {
+          "name": "秤上重量",
+          "description": "秤上带耗材的料盘重量。会扣除空盘重量。"
+        },
+        "tare_g": {
+          "name": "空盘重量",
+          "description": "空料盘的重量。留空：使用该品牌的已知值或 200 g。"
+        },
+        "price": {
+          "name": "价格",
+          "description": "料盘的价格。"
+        },
+        "location": {
+          "name": "存放位置",
+          "description": "料盘存放的地方。"
+        },
+        "low_g": {
+          "name": "自定义提醒阈值",
+          "description": "此颜色使用自己的提醒阈值，而不是通用阈值。"
+        },
+        "note": {
+          "name": "备注",
+          "description": "任意备注。"
+        },
+        "slot": {
+          "name": "槽位",
+          "description": "AMS 槽位：1–4，AMS 2 用 2-1，外挂料盘用 ext。留空则清空。"
+        },
+        "empty": {
+          "name": "已用完",
+          "description": "料盘已用完。"
+        },
+        "archived": {
+          "name": "已归档",
+          "description": "在库存中隐藏该料盘。"
+        }
+      }
+    },
+    "remove_spool": {
+      "name": "移除料盘",
+      "description": "归档料盘（或永久删除）。",
+      "fields": {
+        "spool": {
+          "name": "料盘",
+          "description": "料盘代码（例如 A-BLA-BL）或 id。"
+        },
+        "delete": {
+          "name": "永久删除",
+          "description": "删除而不是归档。"
+        }
+      }
+    },
+    "assign_slot": {
+      "name": "将料盘分配到槽位",
+      "description": "指定库存中哪个料盘位于某个 AMS 槽位。料盘留空则清空该槽位。",
+      "fields": {
+        "printer": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时使用：打印机名称、序列号或条目 ID。留空则使用第一台打印机。"
+        },
+        "slot": {
+          "name": "槽位",
+          "description": "AMS 槽位：1–4，AMS 2 用 2-1，外挂料盘用 ext。留空则清空。"
+        },
+        "spool": {
+          "name": "料盘",
+          "description": "料盘代码（例如 A-BLA-BL）或 id。"
+        }
+      }
+    },
+    "weigh_spool": {
+      "name": "称重料盘",
+      "description": "根据秤上料盘的重量减去空盘重量，设置剩余耗材。",
+      "fields": {
+        "spool": {
+          "name": "料盘",
+          "description": "料盘代码（例如 A-BLA-BL）或 id。"
+        },
+        "gross_g": {
+          "name": "秤上重量",
+          "description": "秤上带耗材的料盘重量。会扣除空盘重量。"
+        },
+        "tare_g": {
+          "name": "空盘重量",
+          "description": "空料盘的重量。留空：使用该品牌的已知值或 200 g。"
+        },
+        "remember_tare": {
+          "name": "为品牌记住",
+          "description": "将此空盘重量用于该品牌的所有料盘。"
+        }
+      }
+    },
+    "set_empty_spool_weight": {
+      "name": "设置空盘重量",
+      "description": "记住某品牌空料盘的重量。",
+      "fields": {
+        "brand": {
+          "name": "品牌",
+          "description": "制造商，例如 Bambu Lab、Sunlu、Prusament。"
+        },
+        "tare_g": {
+          "name": "空盘重量",
+          "description": "空料盘的重量。留空：使用该品牌的已知值或 200 g。"
+        }
+      }
+    },
+    "import_spools": {
+      "name": "导入料盘",
+      "description": "从列表添加料盘，例如由仪表板卡片读取的 CSV 文件。代码已在库存中的料盘会被更新。",
+      "fields": {
+        "spools": {
+          "name": "料盘",
+          "description": "料盘列表，字段与添加料盘相同。"
+        },
+        "update_existing": {
+          "name": "更新已有料盘",
+          "description": "更新代码已在库存中的料盘，而不是跳过。"
+        }
+      }
+    },
+    "filament_manager_preview": {
+      "name": "耗材管理器：导入预览",
+      "description": "显示从 Bambu 耗材管理器导入会添加哪些料盘、哪些料盘已存在以及哪些重量不同。不会做任何更改。"
+    },
+    "filament_manager_import": {
+      "name": "耗材管理器：导入",
+      "description": "从 Bambu 耗材管理器（Bambu Lab 集成的 Filament inventory 传感器）添加料盘。已有的料盘绝不会被覆盖，保留原有重量。",
+      "fields": {
+        "add": {
+          "name": "添加",
+          "description": "要添加的料盘的耗材管理器 ID。留空则添加所有新料盘。"
+        },
+        "link": {
+          "name": "关联",
+          "description": "当是同一个料盘时，耗材管理器 ID 对应我们的料盘 ID。重量不变。"
+        }
+      }
+    },
+    "filament_manager_undo": {
+      "name": "耗材管理器：撤销导入",
+      "description": "删除上次导入添加的料盘，除非这些料盘在此期间已用于打印或放入了槽位。"
+    },
+    "set_brand": {
+      "name": "设置品牌",
+      "description": "添加自定义品牌，或修改其代码缩写和空盘重量。",
+      "fields": {
+        "brand": {
+          "name": "品牌",
+          "description": "制造商，例如 Bambu Lab、Sunlu、Prusament。"
+        },
+        "abbreviation": {
+          "name": "缩写",
+          "description": "料盘代码中的品牌部分，1–4 个字母或数字，例如 A-BLA-BL 中的 BL。留空：根据名称生成。"
+        },
+        "tare_g": {
+          "name": "空盘重量",
+          "description": "空料盘的重量。留空：使用该品牌的已知值或 200 g。"
+        }
+      }
+    },
+    "set_material": {
+      "name": "设置材料",
+      "description": "添加自定义材料及其料盘代码开头，修改该代码开头，或移除该材料。",
+      "fields": {
+        "material": {
+          "name": "材料",
+          "description": "PLA、PETG、ASA…"
+        },
+        "code_prefix": {
+          "name": "代码开头",
+          "description": "此材料料盘代码的第一部分，1–4 个字母或数字，例如 PEB-BLA-BL 中的 PEB。留空：根据名称生成。"
+        },
+        "remove": {
+          "name": "移除",
+          "description": "从列表中移除此自定义材料。料盘保留其材料和代码。"
+        }
+      }
+    },
+    "add_spool_from_slot": {
+      "name": "从 AMS 槽位添加料盘",
+      "description": "将 AMS 在槽位中报告的料盘加入库存并分配到该槽位。",
+      "fields": {
+        "printer": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时使用：打印机名称、序列号或条目 ID。留空则使用第一台打印机。"
+        },
+        "slot": {
+          "name": "槽位",
+          "description": "AMS 槽位：1–4，AMS 2 用 2-1，外挂料盘用 ext。留空则清空。"
+        },
+        "remaining_g": {
+          "name": "剩余",
+          "description": "料盘上剩余的耗材。"
+        },
+        "brand": {
+          "name": "品牌",
+          "description": "制造商，例如 Bambu Lab、Sunlu、Prusament。"
+        }
+      }
+    },
+    "revert_print": {
+      "name": "撤销打印",
+      "description": "退回某次打印扣除的耗材（未给出 id 时为最近一次）。",
+      "fields": {
+        "printer": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时使用：打印机名称、序列号或条目 ID。留空则使用第一台打印机。"
+        },
+        "print_id": {
+          "name": "打印 id",
+          "description": "来自上次打印传感器的 id。留空：最近一次打印。"
+        }
+      }
+    },
+    "get_inventory": {
+      "name": "获取库存",
+      "description": "返回所有料盘、槽位和最近的打印。",
+      "fields": {
+        "printer": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时使用：打印机名称、序列号或条目 ID。留空则使用第一台打印机。"
+        }
+      }
+    },
+    "filament_manager_export": {
+      "name": "耗材管理器：发送到 Bambu Studio",
+      "description": "使用打印机的 Bambu 账户（ha-bambulab，云模式），在 Bambu 耗材管理器中创建本库存中 Bambu Studio 尚未知道的料盘。已创建的料盘会被关联，不会重复发送。",
+      "fields": {
+        "spools": {
+          "name": "料盘",
+          "description": "要发送的料盘代码或 ID。留空：库存中尚未在 Bambu Studio 中的所有料盘。"
+        }
+      }
+    }
+  }
+}

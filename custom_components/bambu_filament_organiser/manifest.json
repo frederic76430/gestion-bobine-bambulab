@@ -1,0 +1,27 @@
+{
+  "domain": "bambu_filament_organiser",
+  "name": "Bambu Auto Filament Organiser",
+  "after_dependencies": [
+    "bambu_lab",
+    "mobile_app",
+    "notify"
+  ],
+  "codeowners": [
+    "@spikerHC"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http",
+    "panel_custom",
+    "websocket_api"
+  ],
+  "documentation": "https://github.com/spikerHC/bambu-auto-filament-organiser",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/spikerHC/bambu-auto-filament-organiser/issues",
+  "requirements": [
+    "curl_cffi>=0.13.0"
+  ],
+  "version": "0.9.2"
+}

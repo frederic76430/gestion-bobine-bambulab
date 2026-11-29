@@ -1,0 +1,128 @@
+"""Sending spools to Bambu Studio (the Bambu cloud Filament Manager), with a fake cloud."""
+
+from __future__ import annotations
+
+from unittest.mock import patch
+
+import pytest
+
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
+
+from custom_components.bambu_filament_organiser import logic
+from custom_components.bambu_filament_organiser.bambu_cloud import CloudAuthError
+
+from .conftest import P
+from .test_integration import setup, svc
+
+CLIENT = "custom_components.bambu_filament_organiser.manager.CloudClient"
+
+
+class FakeCloud:
+    """Keeps spools like the Filament Manager: create answers nothing, the list shows the new spool."""
+
+    def __init__(self, region, token) -> None:
+        self.region, self.token = region, token
+        FakeCloud.last = self
+
+    spools: list[dict] = []
+    created: list[dict] = []
+    updated: list[dict] = []
+    fail_auth = False
+
+    def get_spools(self):
+        if FakeCloud.fail_auth:
+            raise CloudAuthError("401")
+        return [dict(s) for s in FakeCloud.spools]
+
+    def create_spool(self, payload):
+        FakeCloud.created.append(payload)
+        FakeCloud.spools.append({**payload, "id": 9000 + len(FakeCloud.spools), "color": payload["color"] + "FF"})
+
+    def update_spool(self, payload):
+        FakeCloud.updated.append(payload)
+
+
+@pytest.fixture
+def cloud():
+    FakeCloud.spools = [{"id": 1, "filamentVendor": "Bambu Lab", "filamentName": "PLA Basic", "color": "#FFFFFFFF"}]
+    FakeCloud.created, FakeCloud.updated, FakeCloud.fail_auth = [], [], False
+    with patch(CLIENT, FakeCloud):
+        yield FakeCloud
+
+
+def _cloud_login(hass, bambu) -> None:
+    hass.config_entries.async_update_entry(bambu, options={"region": "Europe", "auth_token": "tok"})
+
+
+def test_payload() -> None:
+    p = logic.cloud_payload(
+        {"code": "A-CIE-BL", "brand": "Bambu Lab", "material": "PLA", "finish": "matte", "color_name": "Noir", "color": "#000000", "net_g": 1000, "remaining_g": 640.4}
+    )
+    assert p["filamentVendor"] == "Bambu Lab" and p["filamentType"] == "PLA" and p["filamentName"] == "PLA Matte"
+    assert p["color"] == "#000000" and p["netWeight"] == 640 and p["totalNetWeight"] == 1000
+    assert p["filamentId"] == "" and p["displayName"] == "A-CIE-BL Noir" and p["isSupport"] is False
+    p = logic.cloud_payload({"material": "PLA+", "remaining_g": 0})
+    assert p["filamentVendor"] == "Generic" and p["filamentType"] == "PLA" and p["netWeight"] == 0
+    assert logic.cloud_payload({"material": "PVA"})["isSupport"] is True
+
+
+async def test_export_links_and_never_twice(hass: HomeAssistant, bambu, cloud) -> None:
+    _cloud_login(hass, bambu)
+    await setup(hass, bambu)
+    black = (await svc(hass, "add_spool", {"brand": "Bambu Lab", "material": "PLA", "color_name": "Noir", "color": "#000000", "remaining_g": 800}, True))["spool"]
+    await svc(hass, "add_spool", {"brand": "Sunlu", "material": "PETG", "color_name": "Rouge", "color": "#FF0000", "remaining_g": 500})
+    await svc(hass, "add_spool", {"material": "PLA", "color_name": "Vide", "color": "#00FF00", "remaining_g": 0, "empty": True})
+
+    res = await svc(hass, "filament_manager_export", {}, True)
+    assert res["linked"] == 2 and res["unlinked"] == [] and res["error"] is None
+    assert cloud.last.token == "tok" and cloud.last.region == "Europe"
+    assert [c["filamentName"] for c in cloud.created] == ["PETG", "PLA"]  # empty spool not sent
+
+    inv = await svc(hass, "get_inventory", {}, True)
+    sent = {s["id"]: s for s in inv["spools"]}
+    assert sent[black["id"]]["fm_id"] == "9002"
+
+    # second time: nothing left, nothing created
+    res = await svc(hass, "filament_manager_export", {}, True)
+    assert res["linked"] == 0 and len(cloud.created) == 2
+
+
+async def test_export_needs_cloud_account(hass: HomeAssistant, bambu, cloud) -> None:
+    await setup(hass, bambu)  # ha-bambulab in LAN mode: no token
+    await svc(hass, "add_spool", {"material": "PLA", "color_name": "Noir", "color": "#000000"})
+    with pytest.raises(ServiceValidationError) as err:
+        await svc(hass, "filament_manager_export", {}, True)
+    assert err.value.translation_key == "cloud_no_token"
+
+    _cloud_login(hass, bambu)
+    await hass.async_block_till_done()
+    cloud.fail_auth = True
+    with pytest.raises(ServiceValidationError) as err:
+        await svc(hass, "filament_manager_export", {}, True)
+    assert err.value.translation_key == "cloud_auth"
+
+
+async def test_weights_follow_prints_when_enabled(hass: HomeAssistant, bambu, cloud) -> None:
+    _cloud_login(hass, bambu)
+    await setup(hass, bambu, {"fm_sync": True})
+    await svc(hass, "add_spool", {"brand": "Bambu Lab", "material": "PLA", "color_name": "Noir", "color": "#000000", "remaining_g": 800, "slot": "1"})
+    await svc(hass, "filament_manager_export", {}, True)
+    assert cloud.updated == []
+
+    hass.states.async_set(P + "stav_tlace", "running")
+    hass.states.async_set(P + "vaha_tlace", "30", {"AMS 1 Tray 1": 30})
+    await hass.async_block_till_done()
+    hass.states.async_set(P + "stav_tlace", "finish")
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert cloud.updated == [{"id": 9001, "filamentName": "PLA", "netWeight": 770}]
+
+
+async def test_weights_not_sent_by_default(hass: HomeAssistant, bambu, cloud) -> None:
+    _cloud_login(hass, bambu)
+    await setup(hass, bambu)
+    spool = (await svc(hass, "add_spool", {"material": "PLA", "color_name": "Noir", "color": "#000000", "remaining_g": 800}, True))["spool"]
+    await svc(hass, "filament_manager_export", {}, True)
+    await svc(hass, "update_spool", {"spool": spool["id"], "remaining_g": 500})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert cloud.updated == []

@@ -1,0 +1,584 @@
+{
+  "config": {
+    "step": {
+      "no_printer": {
+        "title": "Kein Bambu-Lab-Drucker gefunden",
+        "description": "Die Bambu-Lab-Integration (ha-bambulab) wurde nicht gefunden oder hat noch keinen Drucker. Installiere sie zuerst über HACS oder fahre fort und wähle die Druckerentitäten von Hand."
+      },
+      "pick": {
+        "title": "Drucker wählen",
+        "description": "Es wurden mehrere Bambu-Lab-Drucker gefunden. Wähle den, dessen Filament gezählt werden soll.",
+        "data": {
+          "printer": "Drucker"
+        }
+      },
+      "confirm": {
+        "title": "Drucker gefunden",
+        "description": "**{printer}** wurde automatisch gefunden.\n\nDruckstatus: `{status}`\nDruckgewicht: `{weight}`\nAMS-Slots ({count}):\n{trays}\n\nDie Gramm jedes Drucks werden von der Spule in dem Slot abgezogen, aus dem gedruckt wurde.",
+        "data": {
+          "use_found": "Gefundene Entitäten verwenden"
+        },
+        "data_description": {
+          "use_found": "Ausschalten, um die Entitäten von Hand zu wählen."
+        }
+      },
+      "manual": {
+        "title": "Druckerentitäten wählen",
+        "description": "Wähle die Sensoren der Bambu-Lab-Integration. Druckstatus und Druckgewicht sind Pflicht, dazu mindestens ein AMS-Slot.",
+        "data": {
+          "printer_name": "Druckername",
+          "print_status": "Druckstatus",
+          "print_weight": "Druckgewicht",
+          "print_progress": "Druckfortschritt",
+          "subtask_name": "Auftragsname",
+          "active_tray": "Aktiver Slot",
+          "tray_1": "AMS-Slot 1",
+          "tray_2": "AMS-Slot 2",
+          "tray_3": "AMS-Slot 3",
+          "tray_4": "AMS-Slot 4",
+          "tray_ext": "Externe Spule"
+        }
+      }
+    },
+    "error": {
+      "no_trays": "Wähle mindestens einen AMS-Slot oder die externe Spule."
+    },
+    "abort": {
+      "already_configured": "Alle gefundenen Drucker sind bereits eingerichtet. Jeder Drucker wird einmal hinzugefügt; alle teilen sich ein Spulenlager.",
+      "single_instance_allowed": "Derzeit wird nur ein Drucker unterstützt."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Einstellungen Filament Organiser",
+        "data": {
+          "low_threshold": "Warnen, wenn eine Farbe sinkt auf (g)",
+          "notify_targets": "Benachrichtigungen aufs Handy",
+          "persistent_notification": "Benachrichtigungen in Home Assistant",
+          "auto_assign": "Spulen automatisch zuordnen",
+          "count_failed": "Fehlgeschlagene und abgebrochene Drucke zählen",
+          "check_before_print": "Filament vor dem Druck prüfen",
+          "energy_price": "Strompreis pro kWh",
+          "energy_price_entity": "Strompreis-Entität (optional)",
+          "printer_power": "Durchschnittliche Leistung des Druckers (W)",
+          "energy_sensor": "Energiezähler der Drucker-Steckdose (optional)",
+          "fm_daily": "Bambu Filament Manager täglich prüfen",
+          "dry_days": "Trocknungserinnerung nach (Tagen)",
+          "humidity_sensor": "Feuchtigkeitssensor (optional)",
+          "humidity_max": "Höchste Luftfeuchtigkeit (%)",
+          "fm_sync": "Gewichte in Bambu Studio aktuell halten"
+        },
+        "data_description": {
+          "low_threshold": "Gesamtgramm einer Farbe (alle Spulen mit gleichem Material, Farbe und Oberfläche), ab der gewarnt wird.",
+          "notify_targets": "Notify-Dienste der Home-Assistant-App auf dem Handy, z. B. mobile_app_iphone.",
+          "persistent_notification": "Warnungen in der Benachrichtigungsliste von Home Assistant anzeigen.",
+          "auto_assign": "Wenn das AMS ein Filament meldet, das eindeutig zu einer Spule im Lager passt, wird diese Spule selbst in den Slot gesetzt.",
+          "count_failed": "Zieht den Teil des Filaments ab, der vor dem Abbruch gedruckt wurde, nach dem Druckfortschritt. Die Gramm sind eine Schätzung; für einen genauen Wert die Spule wiegen.",
+          "check_before_print": "Startet ein Druck und hat eine Spule weniger Filament, als der Druck braucht, kommt sofort eine Benachrichtigung.",
+          "energy_price": "Für den Energieanteil der Druckkosten, in der Währung von Home Assistant.",
+          "energy_price_entity": "Sensor oder Zahl mit dem aktuellen Preis pro kWh, für zeitabhängige oder dynamische Tarife (Tempo, HT/NT, Tibber, Nord Pool …). Die Energie eines Drucks wird Minute für Minute zum Preis dieser Minute aufsummiert. Einheiten pro kWh, MWh, Wh und in Cent funktionieren. Ohne Zahl gilt der feste Preis oben.",
+          "printer_power": "Wird genutzt, wenn kein Energiezähler gesetzt ist. Ein Bambu Lab A1 oder P1 braucht mit PLA im Schnitt etwa 100 W.",
+          "energy_sensor": "Energiesensor (kWh) einer smarten Steckdose, an der der Drucker hängt. Damit wird der echte Verbrauch jedes Drucks gemessen.",
+          "fm_daily": "Einmal am Tag (10:00) wird der Filament Manager nach neuen Spulen durchsucht. Du bekommst eine Benachrichtigung mit einer Schaltfläche zum Hinzufügen; von selbst wird nichts hinzugefügt.",
+          "dry_days": "Erinnert daran, eine Spule im AMS so viele Tage nach dem im Spulen-Editor eingetragenen Trocknungsdatum zu trocknen. 0 schaltet es aus.",
+          "humidity_sensor": "Luftfeuchtigkeit beim Filament, z. B. die AMS-Feuchtigkeit oder ein Sensor in der Trockenbox. Wird in der Karte angezeigt, mit Benachrichtigung bei zu hoher Feuchtigkeit.",
+          "humidity_max": "Über diesem Wert kommt eine Benachrichtigung.",
+          "fm_sync": "Nach jedem Druck und jedem Wiegen wird das Restgewicht der an Bambu Studio gesendeten Spulen auch in den Bambu Filament Manager geschrieben. Nutzt die inoffizielle Bambu-Cloud-API."
+        }
+      }
+    }
+  },
+  "selector": {
+    "printer": {
+      "options": {
+        "manual": "Entitäten von Hand wählen"
+      }
+    },
+    "finish": {
+      "options": {
+        "matte": "Matt",
+        "silk": "Seide (Silk)",
+        "wood": "Holz",
+        "marble": "Marmor",
+        "galaxy": "Galaxy",
+        "rainbow": "Regenbogen",
+        "neon": "Neon",
+        "clear": "Transparent",
+        "stone": "Stein",
+        "dual": "Zweifarbig",
+        "tri": "Dreifarbig",
+        "gradient": "Farbverlauf"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "slot": {
+        "name": "Slot {slot}"
+      },
+      "slot_ext": {
+        "name": "Externe Spule{n}"
+      },
+      "stock": {
+        "name": "Filament auf Lager"
+      },
+      "low": {
+        "name": "Knappe Farben"
+      },
+      "last_print": {
+        "name": "Letzter Druck"
+      },
+      "print_count": {
+        "name": "Erfasste Drucke"
+      },
+      "unassigned": {
+        "name": "Filament ohne Slot"
+      },
+      "print_cost": {
+        "name": "Druckkosten"
+      },
+      "month_usage": {
+        "name": "Filament diesen Monat"
+      },
+      "month_cost": {
+        "name": "Druckkosten diesen Monat"
+      }
+    },
+    "select": {
+      "spool": {
+        "name": "Spule in Slot {slot}"
+      },
+      "spool_ext": {
+        "name": "Spule am externen Halter{n}"
+      }
+    },
+    "binary_sensor": {
+      "mismatch": {
+        "name": "Prüfung Slot {slot}"
+      },
+      "mismatch_ext": {
+        "name": "Prüfung externe Spule{n}"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Bambu Auto Filament Organiser ist nicht eingerichtet."
+    },
+    "spool_not_found": {
+      "message": "Spule {spool} wurde im Lager nicht gefunden."
+    },
+    "bad_number": {
+      "message": "{field} muss eine Zahl von 0 oder mehr sein."
+    },
+    "brand_required": {
+      "message": "Gib den Hersteller ein."
+    },
+    "slot_empty": {
+      "message": "Slot {slot} ist leer oder das AMS meldet kein Filament."
+    },
+    "unknown_slot": {
+      "message": "Unbekannter Slot {slot}. Verfügbar: {slots}."
+    },
+    "print_not_found": {
+      "message": "Kein Druck zum Zurücknehmen gefunden."
+    },
+    "bad_abbr": {
+      "message": "Das Kürzel {abbr} ist ungültig. Verwende 1 bis 4 Buchstaben oder Ziffern mit mindestens einem Buchstaben."
+    },
+    "abbr_taken": {
+      "message": "Das Kürzel {abbr} verwendet bereits {brand}."
+    },
+    "material_required": {
+      "message": "Gib das Material ein."
+    },
+    "material_builtin": {
+      "message": "{material} ist bereits in der Materialliste."
+    },
+    "fm_not_found": {
+      "message": "Der Bambu Filament Manager wurde nicht gefunden. Fügen Sie in der Bambu-Lab-Integration (Version 3.0 oder neuer) den Eintrag Filament Inventory hinzu."
+    },
+    "fm_nothing_to_undo": {
+      "message": "Es gibt keinen Import zum Rückgängigmachen."
+    },
+    "printer_not_found": {
+      "message": "Drucker {printer} wurde nicht gefunden. Drucker: {printers}."
+    },
+    "cloud_no_token": {
+      "message": "Kein Bambu-Cloud-Konto gefunden. Verbinden Sie den Drucker in der Bambu-Lab-Integration über die Bambu Cloud (nicht nur LAN)."
+    },
+    "cloud_auth": {
+      "message": "Die Bambu Cloud hat die Anmeldung der Bambu-Lab-Integration abgelehnt. Konfigurieren Sie den Drucker in der Bambu-Lab-Integration neu und versuchen Sie es erneut."
+    },
+    "cloud_error": {
+      "message": "Die Bambu Cloud hat nicht wie erwartet geantwortet: {error}"
+    }
+  },
+  "services": {
+    "add_spool": {
+      "name": "Spule hinzufügen",
+      "description": "Fügt eine Spule zum Filamentlager hinzu. Der Code wird automatisch erstellt, wenn er leer bleibt.",
+      "fields": {
+        "printer": {
+          "name": "Drucker",
+          "description": "Nur bei mehreren Druckern: Name, Seriennummer oder Eintrags-ID des Druckers. Ohne Angabe wird der erste Drucker verwendet."
+        },
+        "code": {
+          "name": "Code",
+          "description": "Kurzer Spulencode wie A-SCH-BL. Wird automatisch erstellt, wenn leer. Ein automatischer Code folgt einem Wechsel der Marke (aus A-SCH wird A-SCH-BL); der alte Code findet die Spule weiterhin."
+        },
+        "brand": {
+          "name": "Hersteller",
+          "description": "z. B. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "color_name": {
+          "name": "Farbname",
+          "description": "z. B. Schwarz."
+        },
+        "color": {
+          "name": "Farbe",
+          "description": "Farbe des Filaments."
+        },
+        "finish": {
+          "name": "Oberfläche",
+          "description": "Oberfläche des Filaments."
+        },
+        "colors": {
+          "name": "Weitere Farben",
+          "description": "Zweite und dritte Farbe eines zweifarbigen, dreifarbigen oder Farbverlauf-Filaments, als Hex-Werte durch Kommas getrennt, z. B. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Getrocknet",
+          "description": "Datum, an dem die Spule zuletzt getrocknet wurde (JJJJ-MM-TT)."
+        },
+        "net_g": {
+          "name": "Nettogewicht",
+          "description": "Filamentgewicht einer vollen Spule."
+        },
+        "remaining_g": {
+          "name": "Rest",
+          "description": "Verbleibendes Filament auf der Spule."
+        },
+        "gross_g": {
+          "name": "Gewicht auf der Waage",
+          "description": "Spule mit Filament auf der Waage. Das Leergewicht wird abgezogen."
+        },
+        "tare_g": {
+          "name": "Leergewicht der Spule",
+          "description": "Gewicht der leeren Spule. Leer: bekannter Wert des Herstellers oder 200 g."
+        },
+        "price": {
+          "name": "Preis",
+          "description": "Preis der Spule."
+        },
+        "location": {
+          "name": "Lagerort",
+          "description": "Wo die Spule liegt."
+        },
+        "low_g": {
+          "name": "Eigene Warngrenze",
+          "description": "Warngrenze für diese Farbe statt der allgemeinen."
+        },
+        "note": {
+          "name": "Notiz",
+          "description": "Beliebige Notiz."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "AMS-Slot: 1–4, 2-1 für AMS 2, ext für die externe Spule. Leer gibt ihn frei."
+        }
+      }
+    },
+    "update_spool": {
+      "name": "Spule ändern",
+      "description": "Ändert die Daten einer Spule im Lager.",
+      "fields": {
+        "printer": {
+          "name": "Drucker",
+          "description": "Nur bei mehreren Druckern: Name, Seriennummer oder Eintrags-ID des Druckers. Ohne Angabe wird der erste Drucker verwendet."
+        },
+        "spool": {
+          "name": "Spule",
+          "description": "Spulencode (z. B. A-SCH-BL) oder Id."
+        },
+        "code": {
+          "name": "Code",
+          "description": "Kurzer Spulencode wie A-SCH-BL. Wird automatisch erstellt, wenn leer. Ein automatischer Code folgt einem Wechsel der Marke (aus A-SCH wird A-SCH-BL); der alte Code findet die Spule weiterhin."
+        },
+        "brand": {
+          "name": "Hersteller",
+          "description": "z. B. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "color_name": {
+          "name": "Farbname",
+          "description": "z. B. Schwarz."
+        },
+        "color": {
+          "name": "Farbe",
+          "description": "Farbe des Filaments."
+        },
+        "finish": {
+          "name": "Oberfläche",
+          "description": "Oberfläche des Filaments."
+        },
+        "colors": {
+          "name": "Weitere Farben",
+          "description": "Zweite und dritte Farbe eines zweifarbigen, dreifarbigen oder Farbverlauf-Filaments, als Hex-Werte durch Kommas getrennt, z. B. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Getrocknet",
+          "description": "Datum, an dem die Spule zuletzt getrocknet wurde (JJJJ-MM-TT)."
+        },
+        "net_g": {
+          "name": "Nettogewicht",
+          "description": "Filamentgewicht einer vollen Spule."
+        },
+        "remaining_g": {
+          "name": "Rest",
+          "description": "Verbleibendes Filament auf der Spule."
+        },
+        "gross_g": {
+          "name": "Gewicht auf der Waage",
+          "description": "Spule mit Filament auf der Waage. Das Leergewicht wird abgezogen."
+        },
+        "tare_g": {
+          "name": "Leergewicht der Spule",
+          "description": "Gewicht der leeren Spule. Leer: bekannter Wert des Herstellers oder 200 g."
+        },
+        "price": {
+          "name": "Preis",
+          "description": "Preis der Spule."
+        },
+        "location": {
+          "name": "Lagerort",
+          "description": "Wo die Spule liegt."
+        },
+        "low_g": {
+          "name": "Eigene Warngrenze",
+          "description": "Warngrenze für diese Farbe statt der allgemeinen."
+        },
+        "note": {
+          "name": "Notiz",
+          "description": "Beliebige Notiz."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "AMS-Slot: 1–4, 2-1 für AMS 2, ext für die externe Spule. Leer gibt ihn frei."
+        },
+        "empty": {
+          "name": "Leer",
+          "description": "Die Spule ist aufgebraucht."
+        },
+        "archived": {
+          "name": "Archiviert",
+          "description": "Spule im Lager ausblenden."
+        }
+      }
+    },
+    "remove_spool": {
+      "name": "Spule entfernen",
+      "description": "Archiviert eine Spule (oder löscht sie endgültig).",
+      "fields": {
+        "spool": {
+          "name": "Spule",
+          "description": "Spulencode (z. B. A-SCH-BL) oder Id."
+        },
+        "delete": {
+          "name": "Endgültig löschen",
+          "description": "Löschen statt archivieren."
+        }
+      }
+    },
+    "assign_slot": {
+      "name": "Spule einem Slot zuordnen",
+      "description": "Legt fest, welche Spule aus dem Lager in einem AMS-Slot ist. Ohne Spule wird der Slot geleert.",
+      "fields": {
+        "printer": {
+          "name": "Drucker",
+          "description": "Nur bei mehreren Druckern: Name, Seriennummer oder Eintrags-ID des Druckers. Ohne Angabe wird der erste Drucker verwendet."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "AMS-Slot: 1–4, 2-1 für AMS 2, ext für die externe Spule. Leer gibt ihn frei."
+        },
+        "spool": {
+          "name": "Spule",
+          "description": "Spulencode (z. B. A-SCH-BL) oder Id."
+        }
+      }
+    },
+    "weigh_spool": {
+      "name": "Spule wiegen",
+      "description": "Setzt den Rest aus dem Gewicht der Spule auf der Waage minus leere Spule.",
+      "fields": {
+        "spool": {
+          "name": "Spule",
+          "description": "Spulencode (z. B. A-SCH-BL) oder Id."
+        },
+        "gross_g": {
+          "name": "Gewicht auf der Waage",
+          "description": "Spule mit Filament auf der Waage. Das Leergewicht wird abgezogen."
+        },
+        "tare_g": {
+          "name": "Leergewicht der Spule",
+          "description": "Gewicht der leeren Spule. Leer: bekannter Wert des Herstellers oder 200 g."
+        },
+        "remember_tare": {
+          "name": "Für Hersteller merken",
+          "description": "Dieses Leergewicht für alle Spulen des Herstellers verwenden."
+        }
+      }
+    },
+    "set_empty_spool_weight": {
+      "name": "Leergewicht der Spule festlegen",
+      "description": "Merkt sich, wie viel eine leere Spule eines Herstellers wiegt.",
+      "fields": {
+        "brand": {
+          "name": "Hersteller",
+          "description": "z. B. Bambu Lab, Sunlu, Prusament."
+        },
+        "tare_g": {
+          "name": "Leergewicht der Spule",
+          "description": "Gewicht der leeren Spule. Leer: bekannter Wert des Herstellers oder 200 g."
+        }
+      }
+    },
+    "import_spools": {
+      "name": "Spulen importieren",
+      "description": "Fügt Spulen aus einer Liste hinzu, z. B. aus einer CSV-Datei, die die Karte eingelesen hat. Spulen, deren Code schon im Lager ist, werden aktualisiert.",
+      "fields": {
+        "spools": {
+          "name": "Spulen",
+          "description": "Liste von Spulen mit denselben Feldern wie beim Hinzufügen."
+        },
+        "update_existing": {
+          "name": "Vorhandene aktualisieren",
+          "description": "Spulen, deren Code schon im Lager ist, aktualisieren statt überspringen."
+        }
+      }
+    },
+    "filament_manager_preview": {
+      "name": "Filament Manager: Import-Vorschau",
+      "description": "Zeigt, was ein Import aus dem Bambu Filament Manager hinzufügen würde, welche Spulen Sie schon haben und wo die Gewichte abweichen. Es wird nichts geändert."
+    },
+    "filament_manager_import": {
+      "name": "Filament Manager: Import",
+      "description": "Fügt Spulen aus dem Bambu Filament Manager hinzu (Sensor Filament inventory der Bambu-Lab-Integration). Vorhandene Spulen werden nie überschrieben und behalten ihr Gewicht.",
+      "fields": {
+        "add": {
+          "name": "Hinzufügen",
+          "description": "Filament-Manager-IDs der hinzuzufügenden Spulen. Ohne Angabe werden alle neuen Spulen hinzugefügt."
+        },
+        "link": {
+          "name": "Verknüpfen",
+          "description": "Filament-Manager-ID zu unserer Spulen-ID, wenn es dieselbe Spule ist. Das Gewicht bleibt unverändert."
+        }
+      }
+    },
+    "filament_manager_undo": {
+      "name": "Filament Manager: Import rückgängig",
+      "description": "Entfernt die beim letzten Import hinzugefügten Spulen, sofern sie inzwischen nicht gedruckt oder in einen Slot gelegt wurden."
+    },
+    "set_brand": {
+      "name": "Hersteller festlegen",
+      "description": "Fügt einen eigenen Hersteller hinzu oder ändert sein Kürzel im Code und das Gewicht der leeren Spule.",
+      "fields": {
+        "brand": {
+          "name": "Hersteller",
+          "description": "z. B. Bambu Lab, Sunlu, Prusament."
+        },
+        "abbreviation": {
+          "name": "Kürzel",
+          "description": "Herstellerteil des Spulencodes, 1–4 Buchstaben oder Ziffern, z. B. BL in A-SCH-BL. Leer: aus dem Namen gebildet."
+        },
+        "tare_g": {
+          "name": "Leergewicht der Spule",
+          "description": "Gewicht der leeren Spule. Leer: bekannter Wert des Herstellers oder 200 g."
+        }
+      }
+    },
+    "set_material": {
+      "name": "Material festlegen",
+      "description": "Fügt ein eigenes Material mit dem Anfang seines Spulencodes hinzu, ändert diesen Codeanfang oder entfernt das Material.",
+      "fields": {
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "code_prefix": {
+          "name": "Codeanfang",
+          "description": "Erster Teil des Spulencodes für dieses Material, 1–4 Buchstaben oder Ziffern, z. B. PEB in PEB-SCH-BL. Leer: aus dem Namen gebildet."
+        },
+        "remove": {
+          "name": "Entfernen",
+          "description": "Dieses eigene Material aus der Liste entfernen. Spulen behalten Material und Code."
+        }
+      }
+    },
+    "add_spool_from_slot": {
+      "name": "Spule aus AMS-Slot hinzufügen",
+      "description": "Fügt die Spule, die das AMS in einem Slot meldet, dem Lager hinzu und ordnet sie zu.",
+      "fields": {
+        "printer": {
+          "name": "Drucker",
+          "description": "Nur bei mehreren Druckern: Name, Seriennummer oder Eintrags-ID des Druckers. Ohne Angabe wird der erste Drucker verwendet."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "AMS-Slot: 1–4, 2-1 für AMS 2, ext für die externe Spule. Leer gibt ihn frei."
+        },
+        "remaining_g": {
+          "name": "Rest",
+          "description": "Verbleibendes Filament auf der Spule."
+        },
+        "brand": {
+          "name": "Hersteller",
+          "description": "z. B. Bambu Lab, Sunlu, Prusament."
+        }
+      }
+    },
+    "revert_print": {
+      "name": "Druck zurücknehmen",
+      "description": "Gibt das von einem Druck abgezogene Filament zurück (ohne Id den letzten Druck).",
+      "fields": {
+        "printer": {
+          "name": "Drucker",
+          "description": "Nur bei mehreren Druckern: Name, Seriennummer oder Eintrags-ID des Druckers. Ohne Angabe wird der erste Drucker verwendet."
+        },
+        "print_id": {
+          "name": "Druck-Id",
+          "description": "Id aus dem Sensor letzter Druck. Leer: der letzte Druck."
+        }
+      }
+    },
+    "get_inventory": {
+      "name": "Lager abrufen",
+      "description": "Gibt alle Spulen, Slots und letzten Drucke zurück.",
+      "fields": {
+        "printer": {
+          "name": "Drucker",
+          "description": "Nur bei mehreren Druckern: Name, Seriennummer oder Eintrags-ID des Druckers. Ohne Angabe wird der erste Drucker verwendet."
+        }
+      }
+    },
+    "filament_manager_export": {
+      "name": "Filament Manager: an Bambu Studio senden",
+      "description": "Legt die Spulen dieses Lagers, die Bambu Studio noch nicht kennt, im Bambu Filament Manager an, mit dem Bambu-Konto des Druckers (ha-bambulab, Cloud-Modus). Angelegte Spulen werden verknüpft und nie zweimal gesendet.",
+      "fields": {
+        "spools": {
+          "name": "Spulen",
+          "description": "Codes oder IDs der zu sendenden Spulen. Leer: alle Spulen im Lager, die noch nicht in Bambu Studio sind."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,584 @@
+{
+  "config": {
+    "step": {
+      "no_printer": {
+        "title": "Bambu Lab プリンターが見つかりません",
+        "description": "Bambu Lab 統合（ha-bambulab）が見つからないか、まだプリンターがありません。先に HACS からインストールするか、続行してプリンターのエンティティを手動で選択してください。"
+      },
+      "pick": {
+        "title": "プリンターを選択",
+        "description": "複数の Bambu Lab プリンターが見つかりました。フィラメントを集計するプリンターを選択してください。",
+        "data": {
+          "printer": "プリンター"
+        }
+      },
+      "confirm": {
+        "title": "プリンターが見つかりました",
+        "description": "**{printer}** を自動で見つけました。\n\n印刷状態：`{status}`\n印刷重量：`{weight}`\nAMS スロット（{count}）：\n{trays}\n\n印刷ごとのグラム数は、その印刷に使われたスロットのスプールから差し引かれます。",
+        "data": {
+          "use_found": "見つかったエンティティを使う"
+        },
+        "data_description": {
+          "use_found": "オフにするとエンティティを手動で選択できます。"
+        }
+      },
+      "manual": {
+        "title": "プリンターのエンティティを選択",
+        "description": "Bambu Lab 統合のセンサーを選択してください。印刷状態と印刷重量は必須で、さらに AMS スロットが 1 つ以上必要です。",
+        "data": {
+          "printer_name": "プリンター名",
+          "print_status": "印刷状態",
+          "print_weight": "印刷重量",
+          "print_progress": "印刷の進捗",
+          "subtask_name": "タスク名",
+          "active_tray": "使用中のトレイ",
+          "tray_1": "AMS スロット 1",
+          "tray_2": "AMS スロット 2",
+          "tray_3": "AMS スロット 3",
+          "tray_4": "AMS スロット 4",
+          "tray_ext": "外部スプール"
+        }
+      }
+    },
+    "error": {
+      "no_trays": "AMS スロットか外部スプールを 1 つ以上選択してください。"
+    },
+    "abort": {
+      "already_configured": "見つかったプリンターはすべて設定済みです。プリンターは 1 台ずつ追加し、すべてのプリンターで 1 つのスプール在庫を共有します。",
+      "single_instance_allowed": "現在サポートしているプリンターは 1 台だけです。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Filament Organiser の設定",
+        "data": {
+          "low_threshold": "色の残量がこれを下回ったら警告（g）",
+          "notify_targets": "スマホへの通知",
+          "persistent_notification": "Home Assistant 内の通知",
+          "auto_assign": "スプールを自動で割り当てる",
+          "count_failed": "失敗・キャンセルした印刷も集計",
+          "check_before_print": "印刷前にフィラメントを確認",
+          "energy_price": "1 kWh あたりの電気料金",
+          "energy_price_entity": "電気料金のエンティティ（任意）",
+          "printer_power": "プリンターの平均消費電力（W）",
+          "energy_sensor": "プリンター用プラグの電力量計（任意）",
+          "fm_daily": "Bambu フィラメントマネージャーを毎日確認",
+          "dry_days": "乾燥リマインダー（日後）",
+          "humidity_sensor": "湿度センサー（任意）",
+          "humidity_max": "最大湿度（%）",
+          "fm_sync": "Bambu Studio の重さを最新に保つ"
+        },
+        "data_description": {
+          "low_threshold": "1 色（素材・色・仕上げが同じすべてのスプール）の合計グラム数がこの値になると警告します。",
+          "notify_targets": "スマホの Home Assistant アプリの通知サービス。例：mobile_app_iphone。",
+          "persistent_notification": "Home Assistant の通知一覧に警告を表示します。",
+          "auto_assign": "AMS が報告したフィラメントが在庫のスプール 1 つと明確に一致する場合、そのスプールを自動でスロットに割り当てます。",
+          "count_failed": "停止までに印刷された分のフィラメントを印刷の進捗に応じて差し引きます。グラムは推定値です。正確な値はスプールを計量してください。",
+          "check_before_print": "印刷開始時に、スプールのフィラメントが印刷に必要な量より少ない場合、すぐに通知します。",
+          "energy_price": "印刷コストの電気代部分に使います。通貨は Home Assistant の設定に従います。",
+          "energy_price_entity": "現在の kWh あたりの料金を持つセンサーまたは数値です。時間帯別料金や変動料金（Tempo、ピーク/オフピーク、Tibber、Nord Pool など）に使います。印刷の電力量は 1 分ごとにその時点の料金で合計されます。kWh、MWh、Wh あたり、およびセント単位に対応します。数値がない場合は上の固定料金を使います。",
+          "printer_power": "電力量計を設定していない場合に使います。Bambu Lab A1 や P1 は PLA で平均約 100 W です。",
+          "energy_sensor": "プリンターをつないだスマートプラグの電力量センサー（kWh）。設定すると、印刷ごとの実際の消費電力を測定します。",
+          "fm_daily": "1 日 1 回（10:00）フィラメントマネージャーの新しいスプールを確認します。追加ボタン付きの通知が届きます。自動では追加しません。",
+          "dry_days": "スプール編集で入力した乾燥日からこの日数が過ぎると、AMS のスプールを乾燥するよう通知します。0 でオフ。",
+          "humidity_sensor": "フィラメント付近の湿度。例：AMS の湿度やドライボックスのセンサー。カードに表示し、高すぎるときは通知します。",
+          "humidity_max": "この湿度を超えると通知します。",
+          "fm_sync": "印刷や計量のたびに、Bambu Studio に送信したスプールの残りグラム数を Bambu フィラメントマネージャーにも書き込みます。非公式の Bambu クラウド API を使用します。"
+        }
+      }
+    }
+  },
+  "selector": {
+    "printer": {
+      "options": {
+        "manual": "エンティティを手動で選択"
+      }
+    },
+    "finish": {
+      "options": {
+        "matte": "マット",
+        "silk": "シルク",
+        "wood": "木目",
+        "marble": "大理石",
+        "galaxy": "ギャラクシー",
+        "rainbow": "レインボー",
+        "neon": "ネオン",
+        "clear": "クリア",
+        "stone": "ストーン",
+        "dual": "2色",
+        "tri": "3色",
+        "gradient": "グラデーション"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "slot": {
+        "name": "スロット {slot}"
+      },
+      "slot_ext": {
+        "name": "外部スプール{n}"
+      },
+      "stock": {
+        "name": "在庫のフィラメント"
+      },
+      "low": {
+        "name": "残り少ない色"
+      },
+      "last_print": {
+        "name": "最後の印刷"
+      },
+      "print_count": {
+        "name": "記録された印刷"
+      },
+      "unassigned": {
+        "name": "スロット未割り当てのフィラメント"
+      },
+      "print_cost": {
+        "name": "印刷コスト"
+      },
+      "month_usage": {
+        "name": "今月のフィラメント"
+      },
+      "month_cost": {
+        "name": "今月の印刷コスト"
+      }
+    },
+    "select": {
+      "spool": {
+        "name": "スロット {slot} のスプール"
+      },
+      "spool_ext": {
+        "name": "外部ホルダーのスプール{n}"
+      }
+    },
+    "binary_sensor": {
+      "mismatch": {
+        "name": "スロット {slot} のチェック"
+      },
+      "mismatch_ext": {
+        "name": "外部スプール {n} のチェック"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Bambu Auto Filament Organiser が設定されていません。"
+    },
+    "spool_not_found": {
+      "message": "在庫にスプール {spool} が見つかりません。"
+    },
+    "bad_number": {
+      "message": "{field} は 0 以上の数値にしてください。"
+    },
+    "brand_required": {
+      "message": "ブランドを入力してください。"
+    },
+    "slot_empty": {
+      "message": "スロット {slot} は空か、AMS がフィラメントを報告していません。"
+    },
+    "unknown_slot": {
+      "message": "不明なスロット {slot}。使用可能：{slots}。"
+    },
+    "print_not_found": {
+      "message": "元に戻せる印刷が見つかりません。"
+    },
+    "bad_abbr": {
+      "message": "略称 {abbr} は無効です。英字を 1 文字以上含む 1～4 文字の英数字にしてください。"
+    },
+    "abbr_taken": {
+      "message": "略称 {abbr} はすでに {brand} が使っています。"
+    },
+    "material_required": {
+      "message": "素材を入力してください。"
+    },
+    "material_builtin": {
+      "message": "{material} はすでに素材リストにあります。"
+    },
+    "fm_not_found": {
+      "message": "Bambu フィラメントマネージャーが見つかりません。Bambu Lab 統合（バージョン 3.0 以降）で Filament Inventory を追加してください。"
+    },
+    "fm_nothing_to_undo": {
+      "message": "元に戻すインポートはありません。"
+    },
+    "printer_not_found": {
+      "message": "プリンター {printer} が見つかりません。プリンター：{printers}。"
+    },
+    "cloud_no_token": {
+      "message": "Bambu クラウドのアカウントが見つかりません。Bambu Lab 連携でプリンターを Bambu クラウド経由で接続してください（LAN のみは不可）。"
+    },
+    "cloud_auth": {
+      "message": "Bambu クラウドが Bambu Lab 連携のログインを拒否しました。Bambu Lab 連携でプリンターを再設定してから、もう一度お試しください。"
+    },
+    "cloud_error": {
+      "message": "Bambu クラウドが想定どおりに応答しませんでした：{error}"
+    }
+  },
+  "services": {
+    "add_spool": {
+      "name": "スプールを追加",
+      "description": "フィラメント在庫にスプールを追加します。コードを空にすると自動で作成されます。",
+      "fields": {
+        "printer": {
+          "name": "プリンター",
+          "description": "複数のプリンターがある場合のみ：プリンター名、シリアル番号、またはエントリ ID。省略すると最初のプリンターを使います。"
+        },
+        "code": {
+          "name": "コード",
+          "description": "A-BLA-BL のような短いスプールコード。空の場合は自動で作成されます。自動コードはブランドの変更に合わせて変わり（A-BLA が A-BLA-BL に）、古いコードでもスプールを見つけられます。"
+        },
+        "brand": {
+          "name": "ブランド",
+          "description": "メーカー。例：Bambu Lab、Sunlu、Prusament。"
+        },
+        "material": {
+          "name": "素材",
+          "description": "PLA、PETG、ASA…"
+        },
+        "color_name": {
+          "name": "色の名前",
+          "description": "色の名前。例：黒。"
+        },
+        "color": {
+          "name": "色",
+          "description": "フィラメントの色。"
+        },
+        "finish": {
+          "name": "仕上げ",
+          "description": "フィラメントの表面。"
+        },
+        "colors": {
+          "name": "追加の色",
+          "description": "2色、3色、グラデーションフィラメントの2番目と3番目の色。カンマ区切りの16進値で指定します（例：#D4A640,#C8CCD2）。"
+        },
+        "dried": {
+          "name": "乾燥日",
+          "description": "スプールを最後に乾燥した日付（YYYY-MM-DD）。"
+        },
+        "net_g": {
+          "name": "正味重量",
+          "description": "満杯のスプールのフィラメント重量。"
+        },
+        "remaining_g": {
+          "name": "残り",
+          "description": "スプールに残っているフィラメント。"
+        },
+        "gross_g": {
+          "name": "はかりの重さ",
+          "description": "フィラメント付きスプールをはかりに載せた重さ。空スプールの重さが差し引かれます。"
+        },
+        "tare_g": {
+          "name": "空スプールの重さ",
+          "description": "空のスプールの重さ。空欄：ブランドの既知の値、または 200 g。"
+        },
+        "price": {
+          "name": "価格",
+          "description": "スプールの価格。"
+        },
+        "location": {
+          "name": "保管場所",
+          "description": "スプールを保管している場所。"
+        },
+        "low_g": {
+          "name": "個別の警告しきい値",
+          "description": "全体のしきい値の代わりに、この色に使うしきい値。"
+        },
+        "note": {
+          "name": "メモ",
+          "description": "自由なメモ。"
+        },
+        "slot": {
+          "name": "スロット",
+          "description": "AMS スロット：1–4、AMS 2 は 2-1、外部スプールは ext。空にすると解除されます。"
+        }
+      }
+    },
+    "update_spool": {
+      "name": "スプールを編集",
+      "description": "在庫のスプールの情報を変更します。",
+      "fields": {
+        "printer": {
+          "name": "プリンター",
+          "description": "複数のプリンターがある場合のみ：プリンター名、シリアル番号、またはエントリ ID。省略すると最初のプリンターを使います。"
+        },
+        "spool": {
+          "name": "スプール",
+          "description": "スプールコード（例：A-BLA-BL）または id。"
+        },
+        "code": {
+          "name": "コード",
+          "description": "A-BLA-BL のような短いスプールコード。空の場合は自動で作成されます。自動コードはブランドの変更に合わせて変わり（A-BLA が A-BLA-BL に）、古いコードでもスプールを見つけられます。"
+        },
+        "brand": {
+          "name": "ブランド",
+          "description": "メーカー。例：Bambu Lab、Sunlu、Prusament。"
+        },
+        "material": {
+          "name": "素材",
+          "description": "PLA、PETG、ASA…"
+        },
+        "color_name": {
+          "name": "色の名前",
+          "description": "色の名前。例：黒。"
+        },
+        "color": {
+          "name": "色",
+          "description": "フィラメントの色。"
+        },
+        "finish": {
+          "name": "仕上げ",
+          "description": "フィラメントの表面。"
+        },
+        "colors": {
+          "name": "追加の色",
+          "description": "2色、3色、グラデーションフィラメントの2番目と3番目の色。カンマ区切りの16進値で指定します（例：#D4A640,#C8CCD2）。"
+        },
+        "dried": {
+          "name": "乾燥日",
+          "description": "スプールを最後に乾燥した日付（YYYY-MM-DD）。"
+        },
+        "net_g": {
+          "name": "正味重量",
+          "description": "満杯のスプールのフィラメント重量。"
+        },
+        "remaining_g": {
+          "name": "残り",
+          "description": "スプールに残っているフィラメント。"
+        },
+        "gross_g": {
+          "name": "はかりの重さ",
+          "description": "フィラメント付きスプールをはかりに載せた重さ。空スプールの重さが差し引かれます。"
+        },
+        "tare_g": {
+          "name": "空スプールの重さ",
+          "description": "空のスプールの重さ。空欄：ブランドの既知の値、または 200 g。"
+        },
+        "price": {
+          "name": "価格",
+          "description": "スプールの価格。"
+        },
+        "location": {
+          "name": "保管場所",
+          "description": "スプールを保管している場所。"
+        },
+        "low_g": {
+          "name": "個別の警告しきい値",
+          "description": "全体のしきい値の代わりに、この色に使うしきい値。"
+        },
+        "note": {
+          "name": "メモ",
+          "description": "自由なメモ。"
+        },
+        "slot": {
+          "name": "スロット",
+          "description": "AMS スロット：1–4、AMS 2 は 2-1、外部スプールは ext。空にすると解除されます。"
+        },
+        "empty": {
+          "name": "空",
+          "description": "スプールを使い切りました。"
+        },
+        "archived": {
+          "name": "アーカイブ済み",
+          "description": "在庫からスプールを非表示にします。"
+        }
+      }
+    },
+    "remove_spool": {
+      "name": "スプールを削除",
+      "description": "スプールをアーカイブします（または完全に削除します）。",
+      "fields": {
+        "spool": {
+          "name": "スプール",
+          "description": "スプールコード（例：A-BLA-BL）または id。"
+        },
+        "delete": {
+          "name": "完全に削除",
+          "description": "アーカイブせずに削除します。"
+        }
+      }
+    },
+    "assign_slot": {
+      "name": "スプールをスロットに割り当て",
+      "description": "在庫のどのスプールが AMS スロットにあるかを設定します。スプールを空にするとスロットが空になります。",
+      "fields": {
+        "printer": {
+          "name": "プリンター",
+          "description": "複数のプリンターがある場合のみ：プリンター名、シリアル番号、またはエントリ ID。省略すると最初のプリンターを使います。"
+        },
+        "slot": {
+          "name": "スロット",
+          "description": "AMS スロット：1–4、AMS 2 は 2-1、外部スプールは ext。空にすると解除されます。"
+        },
+        "spool": {
+          "name": "スプール",
+          "description": "スプールコード（例：A-BLA-BL）または id。"
+        }
+      }
+    },
+    "weigh_spool": {
+      "name": "スプールを計量",
+      "description": "はかりに載せたスプールの重さから空スプールの重さを引いて、残りのフィラメントを設定します。",
+      "fields": {
+        "spool": {
+          "name": "スプール",
+          "description": "スプールコード（例：A-BLA-BL）または id。"
+        },
+        "gross_g": {
+          "name": "はかりの重さ",
+          "description": "フィラメント付きスプールをはかりに載せた重さ。空スプールの重さが差し引かれます。"
+        },
+        "tare_g": {
+          "name": "空スプールの重さ",
+          "description": "空のスプールの重さ。空欄：ブランドの既知の値、または 200 g。"
+        },
+        "remember_tare": {
+          "name": "ブランドに記憶",
+          "description": "この空スプールの重さをブランドのすべてのスプールに使います。"
+        }
+      }
+    },
+    "set_empty_spool_weight": {
+      "name": "空スプールの重さを設定",
+      "description": "ブランドごとの空スプールの重さを記憶します。",
+      "fields": {
+        "brand": {
+          "name": "ブランド",
+          "description": "メーカー。例：Bambu Lab、Sunlu、Prusament。"
+        },
+        "tare_g": {
+          "name": "空スプールの重さ",
+          "description": "空のスプールの重さ。空欄：ブランドの既知の値、または 200 g。"
+        }
+      }
+    },
+    "import_spools": {
+      "name": "スプールをインポート",
+      "description": "リストからスプールを追加します。例：ダッシュボードカードで読み込んだ CSV ファイル。コードがすでに在庫にあるスプールは更新されます。",
+      "fields": {
+        "spools": {
+          "name": "スプール",
+          "description": "「スプールを追加」と同じ項目を持つスプールのリスト。"
+        },
+        "update_existing": {
+          "name": "既存のスプールを更新",
+          "description": "コードがすでに在庫にあるスプールを、スキップせずに更新します。"
+        }
+      }
+    },
+    "filament_manager_preview": {
+      "name": "フィラメントマネージャー：インポートのプレビュー",
+      "description": "Bambu フィラメントマネージャーからのインポートで何が追加されるか、どのスプールがすでにあるか、重さがどこで違うかを表示します。何も変更しません。"
+    },
+    "filament_manager_import": {
+      "name": "フィラメントマネージャー：インポート",
+      "description": "Bambu フィラメントマネージャー（Bambu Lab 統合の Filament inventory センサー）からスプールを追加します。既存のスプールは上書きされず、重さもそのままです。",
+      "fields": {
+        "add": {
+          "name": "追加",
+          "description": "追加するスプールのフィラメントマネージャー ID。省略するとすべての新しいスプールを追加します。"
+        },
+        "link": {
+          "name": "リンク",
+          "description": "同じスプールの場合、フィラメントマネージャー ID と当方のスプール ID の対応。重さは変わりません。"
+        }
+      }
+    },
+    "filament_manager_undo": {
+      "name": "フィラメントマネージャー：インポートを元に戻す",
+      "description": "前回のインポートで追加したスプールを削除します。その間に印刷で使ったりスロットに入れたりしたものは残します。"
+    },
+    "set_brand": {
+      "name": "ブランドを設定",
+      "description": "独自のブランドを追加するか、コードの略称と空スプールの重さを変更します。",
+      "fields": {
+        "brand": {
+          "name": "ブランド",
+          "description": "メーカー。例：Bambu Lab、Sunlu、Prusament。"
+        },
+        "abbreviation": {
+          "name": "略称",
+          "description": "スプールコードのブランド部分。英数字 1～4 文字。例：A-BLA-BL の BL。空欄：名前から作成。"
+        },
+        "tare_g": {
+          "name": "空スプールの重さ",
+          "description": "空のスプールの重さ。空欄：ブランドの既知の値、または 200 g。"
+        }
+      }
+    },
+    "set_material": {
+      "name": "素材を設定",
+      "description": "独自の素材とそのスプールコードの頭文字を追加するか、頭文字を変更するか、素材を削除します。",
+      "fields": {
+        "material": {
+          "name": "素材",
+          "description": "PLA、PETG、ASA…"
+        },
+        "code_prefix": {
+          "name": "コードの頭文字",
+          "description": "この素材のスプールコードの最初の部分。英数字 1～4 文字。例：PEB-BLA-BL の PEB。空欄：名前から作成。"
+        },
+        "remove": {
+          "name": "削除",
+          "description": "この独自の素材をリストから削除します。スプールの素材とコードはそのまま残ります。"
+        }
+      }
+    },
+    "add_spool_from_slot": {
+      "name": "AMS スロットからスプールを追加",
+      "description": "AMS がスロットで報告しているスプールを在庫に追加し、割り当てます。",
+      "fields": {
+        "printer": {
+          "name": "プリンター",
+          "description": "複数のプリンターがある場合のみ：プリンター名、シリアル番号、またはエントリ ID。省略すると最初のプリンターを使います。"
+        },
+        "slot": {
+          "name": "スロット",
+          "description": "AMS スロット：1–4、AMS 2 は 2-1、外部スプールは ext。空にすると解除されます。"
+        },
+        "remaining_g": {
+          "name": "残り",
+          "description": "スプールに残っているフィラメント。"
+        },
+        "brand": {
+          "name": "ブランド",
+          "description": "メーカー。例：Bambu Lab、Sunlu、Prusament。"
+        }
+      }
+    },
+    "revert_print": {
+      "name": "印刷を取り消す",
+      "description": "印刷で差し引いたフィラメントを戻します（id がない場合は最後の印刷）。",
+      "fields": {
+        "printer": {
+          "name": "プリンター",
+          "description": "複数のプリンターがある場合のみ：プリンター名、シリアル番号、またはエントリ ID。省略すると最初のプリンターを使います。"
+        },
+        "print_id": {
+          "name": "印刷 id",
+          "description": "最後の印刷センサーの id。空欄：最後の印刷。"
+        }
+      }
+    },
+    "get_inventory": {
+      "name": "在庫を取得",
+      "description": "すべてのスプール、スロット、最近の印刷を返します。",
+      "fields": {
+        "printer": {
+          "name": "プリンター",
+          "description": "複数のプリンターがある場合のみ：プリンター名、シリアル番号、またはエントリ ID。省略すると最初のプリンターを使います。"
+        }
+      }
+    },
+    "filament_manager_export": {
+      "name": "フィラメントマネージャー：Bambu Studio に送信",
+      "description": "プリンターの Bambu アカウント（ha-bambulab、クラウドモード）で、Bambu Studio がまだ知らないこの在庫のスプールを Bambu フィラメントマネージャーに作成します。作成したスプールはリンクされ、二度送信されることはありません。",
+      "fields": {
+        "spools": {
+          "name": "スプール",
+          "description": "送信するスプールのコードまたは ID。空欄：まだ Bambu Studio にない在庫のすべてのスプール。"
+        }
+      }
+    }
+  }
+}

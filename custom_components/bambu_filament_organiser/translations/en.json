@@ -1,0 +1,584 @@
+{
+  "config": {
+    "step": {
+      "no_printer": {
+        "title": "Bambu Lab printer not found",
+        "description": "The Bambu Lab integration (ha-bambulab) was not found or has no printer yet. Install it first from HACS, or continue and pick the printer entities by hand."
+      },
+      "pick": {
+        "title": "Choose the printer",
+        "description": "Several Bambu Lab printers were found. Pick the one whose filament should be counted.",
+        "data": {
+          "printer": "Printer"
+        }
+      },
+      "confirm": {
+        "title": "Printer found",
+        "description": "**{printer}** was found automatically.\n\nPrint status: `{status}`\nPrint weight: `{weight}`\nAMS slots ({count}):\n{trays}\n\nThe grams of every print will be subtracted from the spool in the slot that printed it.",
+        "data": {
+          "use_found": "Use the entities found"
+        },
+        "data_description": {
+          "use_found": "Turn off to pick the entities by hand."
+        }
+      },
+      "manual": {
+        "title": "Pick the printer entities",
+        "description": "Choose the sensors of the Bambu Lab integration. Print status and print weight are required, plus at least one AMS slot.",
+        "data": {
+          "printer_name": "Printer name",
+          "print_status": "Print status",
+          "print_weight": "Print weight",
+          "print_progress": "Print progress",
+          "subtask_name": "Task name",
+          "active_tray": "Active tray",
+          "tray_1": "AMS slot 1",
+          "tray_2": "AMS slot 2",
+          "tray_3": "AMS slot 3",
+          "tray_4": "AMS slot 4",
+          "tray_ext": "External spool"
+        }
+      }
+    },
+    "error": {
+      "no_trays": "Pick at least one AMS slot or the external spool."
+    },
+    "abort": {
+      "already_configured": "Every printer that was found is already set up. Each printer is added once; all of them share one spool inventory.",
+      "single_instance_allowed": "Only one printer is supported for now."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Filament Organiser settings",
+        "data": {
+          "low_threshold": "Warn when a colour drops to (g)",
+          "notify_targets": "Mobile notifications",
+          "persistent_notification": "Notifications in Home Assistant",
+          "auto_assign": "Assign spools automatically",
+          "count_failed": "Count failed and cancelled prints",
+          "check_before_print": "Check the filament before a print",
+          "energy_price": "Electricity price per kWh",
+          "energy_price_entity": "Electricity price entity (optional)",
+          "printer_power": "Average printer power (W)",
+          "energy_sensor": "Energy meter of the printer plug (optional)",
+          "fm_daily": "Check the Bambu Filament Manager every day",
+          "dry_days": "Drying reminder after (days)",
+          "humidity_sensor": "Humidity sensor (optional)",
+          "humidity_max": "Highest humidity (%)",
+          "fm_sync": "Keep the weights in Bambu Studio up to date"
+        },
+        "data_description": {
+          "low_threshold": "Total grams of one colour (all spools of the same material, colour and finish) at which you get a warning.",
+          "notify_targets": "Notify services of the Home Assistant app on your phone, e.g. mobile_app_iphone.",
+          "persistent_notification": "Show warnings in the Home Assistant notification list.",
+          "auto_assign": "When the AMS reports a filament that clearly matches one spool in stock, put that spool into the slot by itself.",
+          "count_failed": "Subtract the part of the filament that was printed before the print stopped, by the print progress. The grams are an estimate; weigh the spool for an exact value.",
+          "check_before_print": "When a print starts and a spool has less filament than the print needs, you get a notification right away.",
+          "energy_price": "Used for the energy part of the print cost, in your Home Assistant currency.",
+          "energy_price_entity": "Sensor or number with the current price per kWh, for time-of-use or dynamic tariffs (Tempo, peak/off-peak, Tibber, Nord Pool …). The energy of a print is added up minute by minute at the price of that minute. Units per kWh, MWh, Wh and in cents work. When it has no number, the fixed price above is used.",
+          "printer_power": "Used when no energy meter is set. A Bambu Lab A1 or P1 uses about 100 W on average with PLA.",
+          "energy_sensor": "Energy sensor (kWh) of a smart plug the printer is on. When set, the real energy use of each print is measured.",
+          "fm_daily": "Once a day (10:00) the Filament Manager is checked for new spools. You get a notification with a button to add them; nothing is added on its own.",
+          "dry_days": "Reminds you to dry a spool in the AMS this many days after the drying date set in the spool editor. 0 turns it off.",
+          "humidity_sensor": "Humidity at your filament, e.g. the AMS humidity or a sensor in your dry box. Shown on the card, with a notification when it is too high.",
+          "humidity_max": "Above this humidity you get a notification.",
+          "fm_sync": "After every print and every weighing, the remaining grams of spools sent to Bambu Studio are written to the Bambu Filament Manager too. Uses the unofficial Bambu cloud API."
+        }
+      }
+    }
+  },
+  "selector": {
+    "printer": {
+      "options": {
+        "manual": "Pick entities by hand"
+      }
+    },
+    "finish": {
+      "options": {
+        "matte": "Matte",
+        "silk": "Silk",
+        "wood": "Wood",
+        "marble": "Marble",
+        "galaxy": "Galaxy",
+        "rainbow": "Rainbow",
+        "neon": "Neon",
+        "clear": "Clear",
+        "stone": "Stone",
+        "dual": "Dual colour",
+        "tri": "Tri-colour",
+        "gradient": "Gradient"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "slot": {
+        "name": "Slot {slot}"
+      },
+      "slot_ext": {
+        "name": "External spool{n}"
+      },
+      "stock": {
+        "name": "Filament in stock"
+      },
+      "low": {
+        "name": "Colours running low"
+      },
+      "last_print": {
+        "name": "Last print"
+      },
+      "print_count": {
+        "name": "Recorded prints"
+      },
+      "unassigned": {
+        "name": "Filament without slot"
+      },
+      "print_cost": {
+        "name": "Print cost"
+      },
+      "month_usage": {
+        "name": "Filament this month"
+      },
+      "month_cost": {
+        "name": "Print costs this month"
+      }
+    },
+    "select": {
+      "spool": {
+        "name": "Spool in slot {slot}"
+      },
+      "spool_ext": {
+        "name": "Spool on external holder{n}"
+      }
+    },
+    "binary_sensor": {
+      "mismatch": {
+        "name": "Slot {slot} check"
+      },
+      "mismatch_ext": {
+        "name": "External spool {n} check"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Bambu Auto Filament Organiser is not set up."
+    },
+    "spool_not_found": {
+      "message": "Spool {spool} was not found in the inventory."
+    },
+    "bad_number": {
+      "message": "{field} must be a number of 0 or more."
+    },
+    "brand_required": {
+      "message": "Enter the brand."
+    },
+    "slot_empty": {
+      "message": "Slot {slot} is empty or the AMS does not report its filament."
+    },
+    "unknown_slot": {
+      "message": "Unknown slot {slot}. Available: {slots}."
+    },
+    "print_not_found": {
+      "message": "No print to revert was found."
+    },
+    "bad_abbr": {
+      "message": "Abbreviation {abbr} is not valid. Use 1 to 4 letters or digits with at least one letter."
+    },
+    "abbr_taken": {
+      "message": "Abbreviation {abbr} is already used by {brand}."
+    },
+    "material_required": {
+      "message": "Enter the material."
+    },
+    "material_builtin": {
+      "message": "{material} is already in the list of materials."
+    },
+    "fm_not_found": {
+      "message": "The Bambu Filament Manager was not found. Add the Filament Inventory entry in the Bambu Lab integration (version 3.0 or newer)."
+    },
+    "fm_nothing_to_undo": {
+      "message": "There is no import to undo."
+    },
+    "printer_not_found": {
+      "message": "Printer {printer} was not found. Printers: {printers}."
+    },
+    "cloud_no_token": {
+      "message": "No Bambu cloud account found. Connect the printer in the Bambu Lab integration through the Bambu cloud (not LAN only)."
+    },
+    "cloud_auth": {
+      "message": "The Bambu cloud refused the login of the Bambu Lab integration. Reconfigure the printer in the Bambu Lab integration and try again."
+    },
+    "cloud_error": {
+      "message": "The Bambu cloud did not answer as expected: {error}"
+    }
+  },
+  "services": {
+    "add_spool": {
+      "name": "Add spool",
+      "description": "Adds a spool to the filament inventory. The code is created automatically when left empty.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Only with several printers: the printer's name, serial number or entry id. Without it the first printer is used."
+        },
+        "code": {
+          "name": "Code",
+          "description": "Short spool code like A-CIE-BL. Created automatically when empty. An automatic code follows a change of the brand (A-CIE becomes A-CIE-BL); the old code keeps finding the spool."
+        },
+        "brand": {
+          "name": "Brand",
+          "description": "Manufacturer, e.g. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "color_name": {
+          "name": "Colour name",
+          "description": "Name of the colour, e.g. Black."
+        },
+        "color": {
+          "name": "Colour",
+          "description": "Colour of the filament."
+        },
+        "finish": {
+          "name": "Finish",
+          "description": "Surface of the filament."
+        },
+        "colors": {
+          "name": "More colours",
+          "description": "Second and third colour of dual, tri-colour or gradient filament, as hex values separated by commas, e.g. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Dried",
+          "description": "Date when the spool was last dried (YYYY-MM-DD)."
+        },
+        "net_g": {
+          "name": "Net weight",
+          "description": "Filament weight of a full spool."
+        },
+        "remaining_g": {
+          "name": "Remaining",
+          "description": "Filament left on the spool."
+        },
+        "gross_g": {
+          "name": "Weight on scale",
+          "description": "Spool with filament on a scale. The empty spool weight is subtracted."
+        },
+        "tare_g": {
+          "name": "Empty spool weight",
+          "description": "Weight of the empty spool. Left empty: known value for the brand, or 200 g."
+        },
+        "price": {
+          "name": "Price",
+          "description": "Price of the spool."
+        },
+        "location": {
+          "name": "Location",
+          "description": "Where the spool is stored."
+        },
+        "low_g": {
+          "name": "Own warning limit",
+          "description": "Warning limit for this colour instead of the general one."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Any note."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "AMS slot: 1–4, 2-1 for AMS 2, ext for the external spool. Empty clears it."
+        }
+      }
+    },
+    "update_spool": {
+      "name": "Update spool",
+      "description": "Changes the details of a spool in the inventory.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Only with several printers: the printer's name, serial number or entry id. Without it the first printer is used."
+        },
+        "spool": {
+          "name": "Spool",
+          "description": "Spool code (e.g. A-CIE-BL) or id."
+        },
+        "code": {
+          "name": "Code",
+          "description": "Short spool code like A-CIE-BL. Created automatically when empty. An automatic code follows a change of the brand (A-CIE becomes A-CIE-BL); the old code keeps finding the spool."
+        },
+        "brand": {
+          "name": "Brand",
+          "description": "Manufacturer, e.g. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "color_name": {
+          "name": "Colour name",
+          "description": "Name of the colour, e.g. Black."
+        },
+        "color": {
+          "name": "Colour",
+          "description": "Colour of the filament."
+        },
+        "finish": {
+          "name": "Finish",
+          "description": "Surface of the filament."
+        },
+        "colors": {
+          "name": "More colours",
+          "description": "Second and third colour of dual, tri-colour or gradient filament, as hex values separated by commas, e.g. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Dried",
+          "description": "Date when the spool was last dried (YYYY-MM-DD)."
+        },
+        "net_g": {
+          "name": "Net weight",
+          "description": "Filament weight of a full spool."
+        },
+        "remaining_g": {
+          "name": "Remaining",
+          "description": "Filament left on the spool."
+        },
+        "gross_g": {
+          "name": "Weight on scale",
+          "description": "Spool with filament on a scale. The empty spool weight is subtracted."
+        },
+        "tare_g": {
+          "name": "Empty spool weight",
+          "description": "Weight of the empty spool. Left empty: known value for the brand, or 200 g."
+        },
+        "price": {
+          "name": "Price",
+          "description": "Price of the spool."
+        },
+        "location": {
+          "name": "Location",
+          "description": "Where the spool is stored."
+        },
+        "low_g": {
+          "name": "Own warning limit",
+          "description": "Warning limit for this colour instead of the general one."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Any note."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "AMS slot: 1–4, 2-1 for AMS 2, ext for the external spool. Empty clears it."
+        },
+        "empty": {
+          "name": "Empty",
+          "description": "The spool is used up."
+        },
+        "archived": {
+          "name": "Archived",
+          "description": "Hide the spool from the inventory."
+        }
+      }
+    },
+    "remove_spool": {
+      "name": "Remove spool",
+      "description": "Archives a spool (or deletes it for good).",
+      "fields": {
+        "spool": {
+          "name": "Spool",
+          "description": "Spool code (e.g. A-CIE-BL) or id."
+        },
+        "delete": {
+          "name": "Delete for good",
+          "description": "Delete instead of archiving."
+        }
+      }
+    },
+    "assign_slot": {
+      "name": "Assign spool to slot",
+      "description": "Says which spool from the inventory is in an AMS slot. Leave the spool empty to clear the slot.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Only with several printers: the printer's name, serial number or entry id. Without it the first printer is used."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "AMS slot: 1–4, 2-1 for AMS 2, ext for the external spool. Empty clears it."
+        },
+        "spool": {
+          "name": "Spool",
+          "description": "Spool code (e.g. A-CIE-BL) or id."
+        }
+      }
+    },
+    "weigh_spool": {
+      "name": "Weigh spool",
+      "description": "Sets the remaining filament from the weight of the spool on a scale, minus the empty spool.",
+      "fields": {
+        "spool": {
+          "name": "Spool",
+          "description": "Spool code (e.g. A-CIE-BL) or id."
+        },
+        "gross_g": {
+          "name": "Weight on scale",
+          "description": "Spool with filament on a scale. The empty spool weight is subtracted."
+        },
+        "tare_g": {
+          "name": "Empty spool weight",
+          "description": "Weight of the empty spool. Left empty: known value for the brand, or 200 g."
+        },
+        "remember_tare": {
+          "name": "Remember for brand",
+          "description": "Use this empty spool weight for every spool of the brand."
+        }
+      }
+    },
+    "set_empty_spool_weight": {
+      "name": "Set empty spool weight",
+      "description": "Remembers how much an empty spool of a brand weighs.",
+      "fields": {
+        "brand": {
+          "name": "Brand",
+          "description": "Manufacturer, e.g. Bambu Lab, Sunlu, Prusament."
+        },
+        "tare_g": {
+          "name": "Empty spool weight",
+          "description": "Weight of the empty spool. Left empty: known value for the brand, or 200 g."
+        }
+      }
+    },
+    "import_spools": {
+      "name": "Import spools",
+      "description": "Adds spools from a list, e.g. a CSV file read by the dashboard card. Spools whose code is already in stock are updated.",
+      "fields": {
+        "spools": {
+          "name": "Spools",
+          "description": "List of spools with the same fields as Add spool."
+        },
+        "update_existing": {
+          "name": "Update existing",
+          "description": "Update spools whose code is already in stock instead of skipping them."
+        }
+      }
+    },
+    "filament_manager_preview": {
+      "name": "Filament Manager: preview import",
+      "description": "Shows what an import from the Bambu Filament Manager would add, which spools you already have and where the weights differ. Nothing is changed."
+    },
+    "filament_manager_import": {
+      "name": "Filament Manager: import",
+      "description": "Adds spools from the Bambu Filament Manager (Filament inventory sensor of the Bambu Lab integration). Spools you already have are never overwritten and keep their weight.",
+      "fields": {
+        "add": {
+          "name": "Add",
+          "description": "Filament Manager ids of the spools to add. Leave out to add all new spools."
+        },
+        "link": {
+          "name": "Link",
+          "description": "Filament Manager id to our spool id, for spools that are the same spool. Their weight is not changed."
+        }
+      }
+    },
+    "filament_manager_undo": {
+      "name": "Filament Manager: undo import",
+      "description": "Removes the spools added by the last import, unless they were used in a print or put into a slot meanwhile."
+    },
+    "set_brand": {
+      "name": "Set brand",
+      "description": "Adds a brand of your own or changes its code abbreviation and empty spool weight.",
+      "fields": {
+        "brand": {
+          "name": "Brand",
+          "description": "Manufacturer, e.g. Bambu Lab, Sunlu, Prusament."
+        },
+        "abbreviation": {
+          "name": "Abbreviation",
+          "description": "Brand part of the spool code, 1–4 letters or digits, e.g. BL in A-CIE-BL. Empty: made from the name."
+        },
+        "tare_g": {
+          "name": "Empty spool weight",
+          "description": "Weight of the empty spool. Left empty: known value for the brand, or 200 g."
+        }
+      }
+    },
+    "set_material": {
+      "name": "Set material",
+      "description": "Adds a material of your own with the start of its spool code, changes that code start or removes the material.",
+      "fields": {
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "code_prefix": {
+          "name": "Code start",
+          "description": "First part of the spool code for this material, 1–4 letters or digits, e.g. PEB in PEB-BLA-BL. Empty: made from the name."
+        },
+        "remove": {
+          "name": "Remove",
+          "description": "Remove this material of your own from the list. Spools keep their material and code."
+        }
+      }
+    },
+    "add_spool_from_slot": {
+      "name": "Add spool from AMS slot",
+      "description": "Adds the spool the AMS reports in a slot to the inventory and assigns it.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Only with several printers: the printer's name, serial number or entry id. Without it the first printer is used."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "AMS slot: 1–4, 2-1 for AMS 2, ext for the external spool. Empty clears it."
+        },
+        "remaining_g": {
+          "name": "Remaining",
+          "description": "Filament left on the spool."
+        },
+        "brand": {
+          "name": "Brand",
+          "description": "Manufacturer, e.g. Bambu Lab, Sunlu, Prusament."
+        }
+      }
+    },
+    "revert_print": {
+      "name": "Revert print",
+      "description": "Gives back the filament subtracted by a print (the last one when no id is given).",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Only with several printers: the printer's name, serial number or entry id. Without it the first printer is used."
+        },
+        "print_id": {
+          "name": "Print id",
+          "description": "Id from the last print sensor. Empty: the last print."
+        }
+      }
+    },
+    "get_inventory": {
+      "name": "Get inventory",
+      "description": "Returns all spools, slots and recent prints.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Only with several printers: the printer's name, serial number or entry id. Without it the first printer is used."
+        }
+      }
+    },
+    "filament_manager_export": {
+      "name": "Filament Manager: send to Bambu Studio",
+      "description": "Creates the spools of this inventory that Bambu Studio does not know yet in the Bambu Filament Manager, with the Bambu account of the printer (ha-bambulab, cloud mode). Created spools are linked and never sent twice.",
+      "fields": {
+        "spools": {
+          "name": "Spools",
+          "description": "Codes or ids of the spools to send. Empty: every spool in stock that is not in Bambu Studio yet."
+        }
+      }
+    }
+  }
+}

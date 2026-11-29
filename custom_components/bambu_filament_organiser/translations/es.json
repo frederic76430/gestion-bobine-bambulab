@@ -1,0 +1,584 @@
+{
+  "config": {
+    "step": {
+      "no_printer": {
+        "title": "No se encontró ninguna impresora Bambu Lab",
+        "description": "No se encontró la integración Bambu Lab (ha-bambulab) o todavía no tiene impresora. Instálala primero desde HACS, o continúa y elige las entidades de la impresora a mano."
+      },
+      "pick": {
+        "title": "Elige la impresora",
+        "description": "Se encontraron varias impresoras Bambu Lab. Elige aquella cuyo filamento se debe descontar.",
+        "data": {
+          "printer": "Impresora"
+        }
+      },
+      "confirm": {
+        "title": "Impresora encontrada",
+        "description": "**{printer}** se encontró automáticamente.\n\nEstado de impresión: `{status}`\nPeso de impresión: `{weight}`\nRanuras AMS ({count}):\n{trays}\n\nLos gramos de cada impresión se descuentan de la bobina de la ranura usada.",
+        "data": {
+          "use_found": "Usar las entidades encontradas"
+        },
+        "data_description": {
+          "use_found": "Desactívalo para elegir las entidades a mano."
+        }
+      },
+      "manual": {
+        "title": "Elige las entidades de la impresora",
+        "description": "Elige los sensores de la integración Bambu Lab. El estado y el peso de impresión son obligatorios, además de al menos una ranura AMS.",
+        "data": {
+          "printer_name": "Nombre de la impresora",
+          "print_status": "Estado de impresión",
+          "print_weight": "Peso de impresión",
+          "print_progress": "Progreso",
+          "subtask_name": "Nombre de la tarea",
+          "active_tray": "Ranura activa",
+          "tray_1": "Ranura AMS 1",
+          "tray_2": "Ranura AMS 2",
+          "tray_3": "Ranura AMS 3",
+          "tray_4": "Ranura AMS 4",
+          "tray_ext": "Bobina externa"
+        }
+      }
+    },
+    "error": {
+      "no_trays": "Elige al menos una ranura AMS o la bobina externa."
+    },
+    "abort": {
+      "already_configured": "Todas las impresoras encontradas ya están configuradas. Cada impresora se añade una vez; todas comparten un único stock de bobinas.",
+      "single_instance_allowed": "Por ahora solo se admite una impresora."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ajustes de Filament Organiser",
+        "data": {
+          "low_threshold": "Avisar cuando un color baje a (g)",
+          "notify_targets": "Notificaciones al móvil",
+          "persistent_notification": "Notificaciones en Home Assistant",
+          "auto_assign": "Asignar bobinas automáticamente",
+          "count_failed": "Contar impresiones fallidas y canceladas",
+          "check_before_print": "Comprobar el filamento antes de imprimir",
+          "energy_price": "Precio de la electricidad por kWh",
+          "energy_price_entity": "Entidad del precio de la electricidad (opcional)",
+          "printer_power": "Potencia media de la impresora (W)",
+          "energy_sensor": "Medidor de energía del enchufe de la impresora (opcional)",
+          "fm_daily": "Comprobar el Bambu Filament Manager cada día",
+          "dry_days": "Recordatorio de secado tras (días)",
+          "humidity_sensor": "Sensor de humedad (opcional)",
+          "humidity_max": "Humedad máxima (%)",
+          "fm_sync": "Mantener los pesos al día en Bambu Studio"
+        },
+        "data_description": {
+          "low_threshold": "Total en gramos de un color (todas las bobinas del mismo material, color y acabado) a partir del cual recibes un aviso.",
+          "notify_targets": "Servicios notify de la app Home Assistant del móvil, p. ej. mobile_app_iphone.",
+          "persistent_notification": "Mostrar los avisos en la lista de notificaciones de Home Assistant.",
+          "auto_assign": "Cuando el AMS indica un filamento que coincide claramente con una bobina del inventario, la coloca sola en la ranura.",
+          "count_failed": "Resta la parte del filamento impresa antes de que se detuviera la impresión, según el progreso. Los gramos son una estimación; pese la bobina para un valor exacto.",
+          "check_before_print": "Cuando empieza una impresión y una bobina tiene menos filamento del necesario, recibes un aviso al momento.",
+          "energy_price": "Se usa para la parte de energía del coste de impresión, en la moneda de Home Assistant.",
+          "energy_price_entity": "Sensor o número con el precio actual por kWh, para tarifas por horario o dinámicas (Tempo, punta/valle, Tibber, Nord Pool …). La energía de una impresión se suma minuto a minuto al precio de ese minuto. Funcionan unidades por kWh, MWh, Wh y en céntimos. Si no tiene un número, se usa el precio fijo de arriba.",
+          "printer_power": "Se usa cuando no hay un medidor de energía. Una Bambu Lab A1 o P1 consume de media unos 100 W con PLA.",
+          "energy_sensor": "Sensor de energía (kWh) del enchufe inteligente de la impresora. Si se define, se mide el consumo real de cada impresión.",
+          "fm_daily": "Una vez al día (10:00) se buscan bobinas nuevas en el Filament Manager. Recibes una notificación con un botón para añadirlas; no se añade nada por sí solo.",
+          "dry_days": "Recuerda secar una bobina del AMS tantos días después de la fecha de secado indicada en el editor de bobinas. 0 lo desactiva.",
+          "humidity_sensor": "Humedad junto al filamento, p. ej. la humedad del AMS o un sensor en tu caja seca. Se muestra en la tarjeta, con una notificación cuando es demasiado alta.",
+          "humidity_max": "Por encima de esta humedad recibes una notificación.",
+          "fm_sync": "Tras cada impresión y cada pesada, los gramos restantes de las bobinas enviadas a Bambu Studio se escriben también en el Bambu Filament Manager. Usa la API no oficial de la nube de Bambu."
+        }
+      }
+    }
+  },
+  "selector": {
+    "printer": {
+      "options": {
+        "manual": "Elegir entidades a mano"
+      }
+    },
+    "finish": {
+      "options": {
+        "matte": "Mate",
+        "silk": "Seda (silk)",
+        "wood": "Madera",
+        "marble": "Mármol",
+        "galaxy": "Galaxy",
+        "rainbow": "Arcoíris",
+        "neon": "Neón",
+        "clear": "Transparente",
+        "stone": "Piedra",
+        "dual": "Bicolor",
+        "tri": "Tricolor",
+        "gradient": "Degradado"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "slot": {
+        "name": "Ranura {slot}"
+      },
+      "slot_ext": {
+        "name": "Bobina externa{n}"
+      },
+      "stock": {
+        "name": "Filamento en inventario"
+      },
+      "low": {
+        "name": "Colores que se acaban"
+      },
+      "last_print": {
+        "name": "Última impresión"
+      },
+      "print_count": {
+        "name": "Impresiones registradas"
+      },
+      "unassigned": {
+        "name": "Filamento sin ranura"
+      },
+      "print_cost": {
+        "name": "Coste de impresión"
+      },
+      "month_usage": {
+        "name": "Filamento este mes"
+      },
+      "month_cost": {
+        "name": "Coste de impresión este mes"
+      }
+    },
+    "select": {
+      "spool": {
+        "name": "Bobina en ranura {slot}"
+      },
+      "spool_ext": {
+        "name": "Bobina en soporte externo{n}"
+      }
+    },
+    "binary_sensor": {
+      "mismatch": {
+        "name": "Comprobación ranura {slot}"
+      },
+      "mismatch_ext": {
+        "name": "Comprobación bobina externa{n}"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Bambu Auto Filament Organiser no está configurado."
+    },
+    "spool_not_found": {
+      "message": "No se encontró la bobina {spool} en el inventario."
+    },
+    "bad_number": {
+      "message": "{field} debe ser un número igual o mayor que 0."
+    },
+    "brand_required": {
+      "message": "Indica la marca."
+    },
+    "slot_empty": {
+      "message": "La ranura {slot} está vacía o el AMS no indica su filamento."
+    },
+    "unknown_slot": {
+      "message": "Ranura {slot} desconocida. Disponibles: {slots}."
+    },
+    "print_not_found": {
+      "message": "No se encontró ninguna impresión para deshacer."
+    },
+    "bad_abbr": {
+      "message": "La abreviatura {abbr} no es válida. Usa de 1 a 4 letras o cifras, con al menos una letra."
+    },
+    "abbr_taken": {
+      "message": "La abreviatura {abbr} ya la usa {brand}."
+    },
+    "material_required": {
+      "message": "Indica el material."
+    },
+    "material_builtin": {
+      "message": "{material} ya está en la lista de materiales."
+    },
+    "fm_not_found": {
+      "message": "No se encontró Bambu Filament Manager. Añada la entrada Filament Inventory en la integración Bambu Lab (versión 3.0 o posterior)."
+    },
+    "fm_nothing_to_undo": {
+      "message": "No hay ninguna importación que deshacer."
+    },
+    "printer_not_found": {
+      "message": "No se encontró la impresora {printer}. Impresoras: {printers}."
+    },
+    "cloud_no_token": {
+      "message": "No se encontró ninguna cuenta de la nube Bambu. Conecte la impresora en la integración Bambu Lab mediante la nube Bambu (no solo LAN)."
+    },
+    "cloud_auth": {
+      "message": "La nube Bambu rechazó el inicio de sesión de la integración Bambu Lab. Vuelva a configurar la impresora en la integración Bambu Lab e inténtelo de nuevo."
+    },
+    "cloud_error": {
+      "message": "La nube Bambu no respondió como se esperaba: {error}"
+    }
+  },
+  "services": {
+    "add_spool": {
+      "name": "Añadir bobina",
+      "description": "Añade una bobina al inventario de filamento. El código se crea solo si se deja vacío.",
+      "fields": {
+        "printer": {
+          "name": "Impresora",
+          "description": "Solo con varias impresoras: nombre, número de serie o id de entrada de la impresora. Sin él se usa la primera impresora."
+        },
+        "code": {
+          "name": "Código",
+          "description": "Código corto de la bobina, p. ej. A-NEG-BL. Se crea solo si está vacío. Un código automático cambia con la marca (A-NEG pasa a A-NEG-BL); el código antiguo sigue encontrando la bobina."
+        },
+        "brand": {
+          "name": "Marca",
+          "description": "p. ej. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "color_name": {
+          "name": "Nombre del color",
+          "description": "p. ej. Negro."
+        },
+        "color": {
+          "name": "Color",
+          "description": "Color del filamento."
+        },
+        "finish": {
+          "name": "Acabado",
+          "description": "Superficie del filamento."
+        },
+        "colors": {
+          "name": "Más colores",
+          "description": "Segundo y tercer color de un filamento bicolor, tricolor o degradado, como valores hex separados por comas, p. ej. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Secada",
+          "description": "Fecha del último secado de la bobina (AAAA-MM-DD)."
+        },
+        "net_g": {
+          "name": "Peso neto",
+          "description": "Peso del filamento de una bobina llena."
+        },
+        "remaining_g": {
+          "name": "Restante",
+          "description": "Filamento que queda en la bobina."
+        },
+        "gross_g": {
+          "name": "Peso en báscula",
+          "description": "Bobina con filamento en la báscula. Se resta el peso de la bobina vacía."
+        },
+        "tare_g": {
+          "name": "Peso de bobina vacía",
+          "description": "Peso de la bobina vacía. Vacío: valor conocido de la marca o 200 g."
+        },
+        "price": {
+          "name": "Precio",
+          "description": "Precio de la bobina."
+        },
+        "location": {
+          "name": "Ubicación",
+          "description": "Dónde se guarda la bobina."
+        },
+        "low_g": {
+          "name": "Límite propio de aviso",
+          "description": "Límite para este color en lugar del general."
+        },
+        "note": {
+          "name": "Nota",
+          "description": "Cualquier nota."
+        },
+        "slot": {
+          "name": "Ranura",
+          "description": "Ranura AMS: 1–4, 2-1 para el AMS 2, ext para la bobina externa. Vacío la libera."
+        }
+      }
+    },
+    "update_spool": {
+      "name": "Modificar bobina",
+      "description": "Cambia los datos de una bobina del inventario.",
+      "fields": {
+        "printer": {
+          "name": "Impresora",
+          "description": "Solo con varias impresoras: nombre, número de serie o id de entrada de la impresora. Sin él se usa la primera impresora."
+        },
+        "spool": {
+          "name": "Bobina",
+          "description": "Código de la bobina (p. ej. A-NEG-BL) o id."
+        },
+        "code": {
+          "name": "Código",
+          "description": "Código corto de la bobina, p. ej. A-NEG-BL. Se crea solo si está vacío. Un código automático cambia con la marca (A-NEG pasa a A-NEG-BL); el código antiguo sigue encontrando la bobina."
+        },
+        "brand": {
+          "name": "Marca",
+          "description": "p. ej. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "color_name": {
+          "name": "Nombre del color",
+          "description": "p. ej. Negro."
+        },
+        "color": {
+          "name": "Color",
+          "description": "Color del filamento."
+        },
+        "finish": {
+          "name": "Acabado",
+          "description": "Superficie del filamento."
+        },
+        "colors": {
+          "name": "Más colores",
+          "description": "Segundo y tercer color de un filamento bicolor, tricolor o degradado, como valores hex separados por comas, p. ej. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Secada",
+          "description": "Fecha del último secado de la bobina (AAAA-MM-DD)."
+        },
+        "net_g": {
+          "name": "Peso neto",
+          "description": "Peso del filamento de una bobina llena."
+        },
+        "remaining_g": {
+          "name": "Restante",
+          "description": "Filamento que queda en la bobina."
+        },
+        "gross_g": {
+          "name": "Peso en báscula",
+          "description": "Bobina con filamento en la báscula. Se resta el peso de la bobina vacía."
+        },
+        "tare_g": {
+          "name": "Peso de bobina vacía",
+          "description": "Peso de la bobina vacía. Vacío: valor conocido de la marca o 200 g."
+        },
+        "price": {
+          "name": "Precio",
+          "description": "Precio de la bobina."
+        },
+        "location": {
+          "name": "Ubicación",
+          "description": "Dónde se guarda la bobina."
+        },
+        "low_g": {
+          "name": "Límite propio de aviso",
+          "description": "Límite para este color en lugar del general."
+        },
+        "note": {
+          "name": "Nota",
+          "description": "Cualquier nota."
+        },
+        "slot": {
+          "name": "Ranura",
+          "description": "Ranura AMS: 1–4, 2-1 para el AMS 2, ext para la bobina externa. Vacío la libera."
+        },
+        "empty": {
+          "name": "Vacía",
+          "description": "La bobina se ha terminado."
+        },
+        "archived": {
+          "name": "Archivada",
+          "description": "Ocultar la bobina del inventario."
+        }
+      }
+    },
+    "remove_spool": {
+      "name": "Quitar bobina",
+      "description": "Archiva una bobina (o la borra definitivamente).",
+      "fields": {
+        "spool": {
+          "name": "Bobina",
+          "description": "Código de la bobina (p. ej. A-NEG-BL) o id."
+        },
+        "delete": {
+          "name": "Borrar definitivamente",
+          "description": "Borrar en lugar de archivar."
+        }
+      }
+    },
+    "assign_slot": {
+      "name": "Asignar bobina a ranura",
+      "description": "Indica qué bobina del inventario está en una ranura AMS. Sin bobina, la ranura se vacía.",
+      "fields": {
+        "printer": {
+          "name": "Impresora",
+          "description": "Solo con varias impresoras: nombre, número de serie o id de entrada de la impresora. Sin él se usa la primera impresora."
+        },
+        "slot": {
+          "name": "Ranura",
+          "description": "Ranura AMS: 1–4, 2-1 para el AMS 2, ext para la bobina externa. Vacío la libera."
+        },
+        "spool": {
+          "name": "Bobina",
+          "description": "Código de la bobina (p. ej. A-NEG-BL) o id."
+        }
+      }
+    },
+    "weigh_spool": {
+      "name": "Pesar bobina",
+      "description": "Fija el resto según el peso de la bobina en la báscula menos la bobina vacía.",
+      "fields": {
+        "spool": {
+          "name": "Bobina",
+          "description": "Código de la bobina (p. ej. A-NEG-BL) o id."
+        },
+        "gross_g": {
+          "name": "Peso en báscula",
+          "description": "Bobina con filamento en la báscula. Se resta el peso de la bobina vacía."
+        },
+        "tare_g": {
+          "name": "Peso de bobina vacía",
+          "description": "Peso de la bobina vacía. Vacío: valor conocido de la marca o 200 g."
+        },
+        "remember_tare": {
+          "name": "Recordar para la marca",
+          "description": "Usar este peso de bobina vacía para todas las bobinas de la marca."
+        }
+      }
+    },
+    "set_empty_spool_weight": {
+      "name": "Fijar peso de bobina vacía",
+      "description": "Recuerda cuánto pesa una bobina vacía de una marca.",
+      "fields": {
+        "brand": {
+          "name": "Marca",
+          "description": "p. ej. Bambu Lab, Sunlu, Prusament."
+        },
+        "tare_g": {
+          "name": "Peso de bobina vacía",
+          "description": "Peso de la bobina vacía. Vacío: valor conocido de la marca o 200 g."
+        }
+      }
+    },
+    "import_spools": {
+      "name": "Importar bobinas",
+      "description": "Añade bobinas desde una lista, p. ej. un archivo CSV leído por la tarjeta. Las bobinas cuyo código ya está en stock se actualizan.",
+      "fields": {
+        "spools": {
+          "name": "Bobinas",
+          "description": "Lista de bobinas con los mismos campos que al añadir una bobina."
+        },
+        "update_existing": {
+          "name": "Actualizar existentes",
+          "description": "Actualizar las bobinas cuyo código ya está en stock en lugar de omitirlas."
+        }
+      }
+    },
+    "filament_manager_preview": {
+      "name": "Filament Manager: vista previa de la importación",
+      "description": "Muestra qué añadiría una importación desde Bambu Filament Manager, qué bobinas ya tiene y dónde difieren los gramos. No se cambia nada."
+    },
+    "filament_manager_import": {
+      "name": "Filament Manager: importar",
+      "description": "Añade bobinas desde Bambu Filament Manager (sensor Filament inventory de la integración Bambu Lab). Las bobinas existentes nunca se sobrescriben y conservan sus gramos.",
+      "fields": {
+        "add": {
+          "name": "Añadir",
+          "description": "Ids de Filament Manager de las bobinas a añadir. Si se omite, se añaden todas las bobinas nuevas."
+        },
+        "link": {
+          "name": "Vincular",
+          "description": "Id de Filament Manager con el id de nuestra bobina, si es la misma bobina. Los gramos no cambian."
+        }
+      }
+    },
+    "filament_manager_undo": {
+      "name": "Filament Manager: deshacer importación",
+      "description": "Quita las bobinas añadidas por la última importación, salvo que mientras tanto se hayan usado en una impresión o puesto en una ranura."
+    },
+    "set_brand": {
+      "name": "Definir marca",
+      "description": "Añade una marca propia o cambia su abreviatura en el código y el peso de la bobina vacía.",
+      "fields": {
+        "brand": {
+          "name": "Marca",
+          "description": "p. ej. Bambu Lab, Sunlu, Prusament."
+        },
+        "abbreviation": {
+          "name": "Abreviatura",
+          "description": "Parte de la marca en el código de la bobina, de 1 a 4 letras o cifras, p. ej. BL en A-NEG-BL. Vacía: se crea a partir del nombre."
+        },
+        "tare_g": {
+          "name": "Peso de bobina vacía",
+          "description": "Peso de la bobina vacía. Vacío: valor conocido de la marca o 200 g."
+        }
+      }
+    },
+    "set_material": {
+      "name": "Definir material",
+      "description": "Añade un material propio con el inicio de su código de bobina, cambia ese inicio de código o elimina el material.",
+      "fields": {
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "code_prefix": {
+          "name": "Inicio del código",
+          "description": "Primera parte del código de bobina para este material, 1 a 4 letras o cifras, p. ej. PEB en PEB-NEG-BL. Vacío: se forma a partir del nombre."
+        },
+        "remove": {
+          "name": "Eliminar",
+          "description": "Quitar este material propio de la lista. Las bobinas conservan su material y su código."
+        }
+      }
+    },
+    "add_spool_from_slot": {
+      "name": "Añadir bobina desde ranura AMS",
+      "description": "Añade al inventario la bobina que el AMS indica en una ranura y la asigna.",
+      "fields": {
+        "printer": {
+          "name": "Impresora",
+          "description": "Solo con varias impresoras: nombre, número de serie o id de entrada de la impresora. Sin él se usa la primera impresora."
+        },
+        "slot": {
+          "name": "Ranura",
+          "description": "Ranura AMS: 1–4, 2-1 para el AMS 2, ext para la bobina externa. Vacío la libera."
+        },
+        "remaining_g": {
+          "name": "Restante",
+          "description": "Filamento que queda en la bobina."
+        },
+        "brand": {
+          "name": "Marca",
+          "description": "p. ej. Bambu Lab, Sunlu, Prusament."
+        }
+      }
+    },
+    "revert_print": {
+      "name": "Deshacer impresión",
+      "description": "Devuelve el filamento descontado por una impresión (sin id, la última).",
+      "fields": {
+        "printer": {
+          "name": "Impresora",
+          "description": "Solo con varias impresoras: nombre, número de serie o id de entrada de la impresora. Sin él se usa la primera impresora."
+        },
+        "print_id": {
+          "name": "Id de impresión",
+          "description": "Id del sensor última impresión. Vacío: la última impresión."
+        }
+      }
+    },
+    "get_inventory": {
+      "name": "Leer inventario",
+      "description": "Devuelve todas las bobinas, ranuras e impresiones recientes.",
+      "fields": {
+        "printer": {
+          "name": "Impresora",
+          "description": "Solo con varias impresoras: nombre, número de serie o id de entrada de la impresora. Sin él se usa la primera impresora."
+        }
+      }
+    },
+    "filament_manager_export": {
+      "name": "Filament Manager: enviar a Bambu Studio",
+      "description": "Crea en el Bambu Filament Manager las bobinas de este inventario que Bambu Studio aún no conoce, con la cuenta Bambu de la impresora (ha-bambulab, modo nube). Las bobinas creadas quedan vinculadas y nunca se envían dos veces.",
+      "fields": {
+        "spools": {
+          "name": "Bobinas",
+          "description": "Códigos o ids de las bobinas a enviar. Vacío: todas las bobinas en stock que aún no están en Bambu Studio."
+        }
+      }
+    }
+  }
+}
