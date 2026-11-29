@@ -56,7 +56,7 @@ def _empty_data() -> dict[str, Any]:
 
 
 # kept once for all printers; everything else (slots, job, prints, months …) belongs to one printer
-SHARED_KEYS = ("spools", "tares", "low_notified", "brands", "materials", "codes_v", "fm_last", "fm_seen", "fm_offer")
+SHARED_KEYS = ("spools", "tares", "low_notified", "brands", "materials", "codes_v", "fm_last", "fm_seen", "fm_offer", "fm_sync_last", "cloud_auth_warned")
 
 
 class PrinterData(dict):

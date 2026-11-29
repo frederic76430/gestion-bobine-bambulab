@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.11.0
+
+- Nouveau capteur **Synchronisation Bambu Studio** (`sensor.filament_bambu_studio_sync`) : heure et résultat de la dernière synchronisation, avec ce qu'elle a fait.
+- **Notification quand le compte Bambu refuse la connexion** (jeton expiré), avec ce qu'il faut faire ; elle disparaît à la synchronisation suivante réussie.
+- **Diagnostics téléchargeables** (Appareils et services → ⋮ → Télécharger les diagnostics), sans jeton, numéros de série, notes ni prix.
+- Le panneau s'appelle **Bobines** dans la barre latérale (selon la langue de Home Assistant).
+- Description de la carte traduite dans le choix des cartes du tableau de bord.
+
 ## 0.10.2
 
 - L'intégration s'appelle **Gestion bobine Bambu Lab** partout : Appareils et services, HACS, nom de l'appareil et des entités, choix des cartes. Les identifiants des entités (`sensor.filament_slot_1` …) ne changent pas.

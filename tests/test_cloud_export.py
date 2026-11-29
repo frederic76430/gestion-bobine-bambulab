@@ -282,3 +282,39 @@ async def test_ams_slots_not_sent_by_default(hass: HomeAssistant, bambu, cloud) 
     await svc(hass, "assign_slot", {"slot": "1", "spool": spool["id"]})
     await hass.async_block_till_done(wait_background_tasks=True)
     assert cloud.mapped == []
+
+
+async def test_sync_sensor_and_refused_login(hass: HomeAssistant, bambu, cloud) -> None:
+    from .test_integration import notes
+
+    _cloud_login(hass, bambu)
+    await setup(hass, bambu, {"fm_sync": True})
+    assert hass.states.get("sensor.filament_bambu_studio_sync").state == "unknown"
+    spool = (await svc(hass, "add_spool", {"material": "PLA", "color_name": "Vert", "color": "#00FF00", "remaining_g": 500}, True))["spool"]
+
+    await svc(hass, "filament_manager_sync", {}, True)
+    await hass.async_block_till_done()
+    st = hass.states.get("sensor.filament_bambu_studio_sync")
+    assert st.state not in ("unknown", "unavailable")
+    assert st.attributes["result"] == "ok" and st.attributes["sent"] == 1 and not st.attributes["login_refused"]
+
+    # the token of ha-bambulab expired: the button says so, and one notification tells what to do
+    cloud.fail_auth = True
+    with pytest.raises(ServiceValidationError):
+        await svc(hass, "filament_manager_sync", {}, True)
+    await hass.async_block_till_done()
+    st = hass.states.get("sensor.filament_bambu_studio_sync")
+    assert st.attributes["result"] == "error" and st.attributes["login_refused"]
+    assert "bambu_filament_organiser_cloud_auth" in notes(hass)
+    # the background weight sync fails the same way: still one notification
+    notes(hass).pop("bambu_filament_organiser_cloud_auth")
+    await svc(hass, "update_spool", {"spool": spool["id"], "remaining_g": 400})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert "bambu_filament_organiser_cloud_auth" not in notes(hass)
+
+    # renewed: the next sync works and the warning goes away
+    cloud.fail_auth = False
+    await svc(hass, "filament_manager_sync", {}, True)
+    await hass.async_block_till_done()
+    st = hass.states.get("sensor.filament_bambu_studio_sync")
+    assert st.attributes["result"] == "ok" and not st.attributes["login_refused"]

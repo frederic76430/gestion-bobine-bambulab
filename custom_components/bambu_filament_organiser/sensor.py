@@ -23,7 +23,7 @@ async def async_setup_entry(
     entities: list[SensorEntity] = [SlotSensor(mgr, slot) for slot in mgr.slots]
     if mgr.is_primary:
         # the inventory is shared by all printers, its sensors exist once
-        entities += [StockSensor(mgr), LowSensor(mgr)]
+        entities += [StockSensor(mgr), LowSensor(mgr), BambuSyncSensor(mgr)]
     entities += [LastPrintSensor(mgr), PrintCountSensor(mgr), UnassignedSensor(mgr)]
     entities += [PrintCostSensor(mgr), MonthUsageSensor(mgr), MonthCostSensor(mgr)]
     async_add_entities(entities)
@@ -328,3 +328,45 @@ class MonthCostSensor(FilamentEntity, SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any]:
         m = self.manager.month_stats(1)[0]
         return {"material": m["material"], "energy": m["energy"], "energy_kwh": m["kwh"], "prints": m["prints"]}
+
+
+class BambuSyncSensor(FilamentEntity, SensorEntity):
+    """Last two-way sync with Bambu Studio: its time, and in the attributes whether it worked and what it did."""
+
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+    _attr_translation_key = "bambu_sync"
+    _attr_icon = "mdi:cloud-sync"
+
+    def __init__(self, manager) -> None:
+        super().__init__(manager, "bambu_sync", "filament_bambu_studio_sync")
+        self.entity_id = "sensor.filament_bambu_studio_sync"
+
+    @property
+    def _last(self) -> dict[str, Any]:
+        return self.manager.data.get("fm_sync_last") or {}
+
+    @property
+    def native_value(self) -> datetime | None:
+        at = num(self._last.get("at"))
+        return dt_util.utc_from_timestamp(at) if at else None
+
+    @property
+    def icon(self) -> str:
+        last = self._last
+        if not last:
+            return "mdi:cloud-sync"
+        return "mdi:cloud-check" if last.get("ok") else "mdi:cloud-alert"
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        last = self._last
+        return {
+            "result": ("ok" if last.get("ok") else "error") if last else None,
+            "error": last.get("error"),
+            "imported": last.get("imported", 0),
+            "sent": last.get("sent", 0),
+            "archived": last.get("archived", 0),
+            "emptied": last.get("emptied", 0),
+            "weights": last.get("weights", 0),
+            "login_refused": bool(self.manager.data.get("cloud_auth_warned")),
+        }

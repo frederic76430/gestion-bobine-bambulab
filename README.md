@@ -39,7 +39,7 @@ Copiez `custom_components/bambu_filament_organiser` de la dernière release dans
 ## Mise en route
 
 1. Ajoutez l'intégration. Elle trouve seule l'imprimante et les emplacements de l'AMS et vous montre ce qu'elle a trouvé ; confirmez.
-2. Ouvrez **Filament** dans la barre latérale et ajoutez vos bobines, ou cliquez sur *Nouvelle bobine selon l'AMS* sur un emplacement que l'AMS signale.
+2. Ouvrez **Bobines** dans la barre latérale et ajoutez vos bobines, ou cliquez sur *Nouvelle bobine selon l'AMS* sur un emplacement que l'AMS signale.
 3. Choisissez quelle bobine est dans quel emplacement (sur la carte, dans le panneau ou avec les entités `select.filament_slot_N_spool`). Quand l'AMS signale un filament qui correspond clairement à une seule bobine en stock, elle est associée toute seule.
 4. Une autre imprimante ? Ajoutez l'intégration une deuxième fois et choisissez-la. Elle a ses propres emplacements et entités (`sensor.filament_p1s_slot_1` …) et utilise les mêmes bobines.
 5. **Configurez** l'intégration pour régler le seuil d'alerte, choisir votre téléphone (`mobile_app_…`) pour les notifications, et indiquer le prix de l'électricité par kWh (ou une entité avec le prix du moment), la puissance moyenne de l'imprimante (environ 100 W pour une A1 ou une P1 avec du PLA) et, si l'imprimante est sur une prise connectée, son compteur d'énergie.
@@ -49,7 +49,7 @@ Copiez `custom_components/bambu_filament_organiser` de la dernière release dans
 - **Trouve votre imprimante toute seule.** Elle lit les entités de ha-bambulab : état de l'impression, poids de l'impression et chaque emplacement de l'AMS. Les noms d'entités dans n'importe quelle langue fonctionnent, car elle les reconnaît par leurs identifiants internes. Si elle ne les trouve pas, vous pouvez choisir les entités à la main.
 - **Compte les grammes par emplacement.** À la fin d'une impression, le poids calculé par le trancheur est réparti par emplacement de l'AMS et retiré de la bobine qui s'y trouve. Une impression multicolore décompte chaque bobine utilisée. Les impressions échouées, annulées ou arrêtées ne décomptent que la partie imprimée, selon la progression (40 % d'une impression de 50 g décomptent environ 20 g) ; vous pouvez le désactiver dans les options. Les redémarrages de Home Assistant pendant une impression sont gérés, de même qu'une imprimante éteinte avant la fin de l'impression.
 - **Bobine changée pendant une impression ?** Changez la bobine de l'emplacement en cours d'impression et les grammes sont partagés entre l'ancienne et la nouvelle selon la progression.
-- **L'inventaire dans Home Assistant.** Un panneau *Filament* dans la barre latérale liste vos bobines (marque, matériau, couleur, finition, poids net, reste, poids de la bobine vide, prix, emplacement de rangement, note) avec des codes courts comme `A-BLA-BL` (PLA noir Bambu Lab) ou `G-RED-SUN-2` (deuxième bobine pleine de PETG rouge Sunlu). Une cinquantaine de marques connues sont intégrées, et vous pouvez ajouter les vôtres.
+- **L'inventaire dans Home Assistant.** Un panneau *Bobines* dans la barre latérale liste vos bobines (marque, matériau, couleur, finition, poids net, reste, poids de la bobine vide, prix, emplacement de rangement, note) avec des codes courts comme `A-BLA-BL` (PLA noir Bambu Lab) ou `G-RED-SUN-2` (deuxième bobine pleine de PETG rouge Sunlu). Une cinquantaine de marques connues sont intégrées, et vous pouvez ajouter les vôtres.
 - **Tous les matériaux courants.** Matériaux du quotidien, matériaux techniques pour imprimante fermée, haute température et supports, plus vos propres matériaux. L'éditeur de bobine indique quand un matériau demande une imprimante fermée, une buse durcie ou un séchage.
 - **Peser une bobine.** Posez-la sur une balance de cuisine et tapez le poids ; le poids de la bobine vide est soustrait (valeurs connues : Bambu Lab 250 g, Sunlu 200 g, Prusament 193 g, eSun 220 g, sinon 200 g ; vous pouvez enregistrer les vôtres par marque).
 - **Bobine mise dans l'AMS sans passer par l'inventaire ?** Si l'AMS signale un filament qui ne correspond pas à la bobine de l'inventaire, vous recevez une notification et un capteur de problème s'allume. La carte propose les bobines qui correspondent (« Est-ce … ? »), et quand une seule bobine en stock correspond exactement, elle est associée automatiquement.
@@ -110,7 +110,7 @@ sections: [printer, ams, code, low, shelf, history]   # choisissez et ordonnez c
 |---|---|
 | <img src="https://raw.githubusercontent.com/frederic76430/gestion-bobine-bambulab/main/docs/images/stats.png" alt="Statistiques : grammes et coût par matériau sur un mois" width="380"> | <img src="https://raw.githubusercontent.com/frederic76430/gestion-bobine-bambulab/main/docs/images/ams-dry.png" alt="Emplacements de l'AMS avec la mention À sécher sur une bobine séchée il y a longtemps et l'humidité en rouge" width="420"> |
 
-Le panneau latéral *Filament* affiche la même carte avec toutes les sections et propose un choix de thème de couleurs dans son en-tête.
+Le panneau latéral *Bobines* affiche la même carte avec toutes les sections et propose un choix de thème de couleurs dans son en-tête.
 
 | Téléphone | Code de bobine | Éditeur de bobine avec la balance |
 |---|---|---|
@@ -190,6 +190,8 @@ Chaque bobine est liée à sa copie dans Bambu Studio : elle n'est jamais créé
 
 Les actions `filament_manager_sync` (tout) et `filament_manager_export` (seulement l'envoi) font la même chose que le bouton.
 
+**Si la synchronisation ne marche plus.** Le capteur `sensor.filament_bambu_studio_sync` montre l'heure et le résultat de la dernière synchronisation. Quand le compte Bambu refuse la connexion (le jeton de l'intégration Bambu Lab a expiré, environ tous les 90 jours), vous recevez une notification : reconfigurez l'imprimante dans l'intégration Bambu Lab (**Paramètres → Appareils et services → Bambu Lab → Reconfigurer**), et la synchronisation reprend.
+
 Ces fonctions utilisent l'API cloud **non officielle** de Bambu et peuvent cesser de fonctionner si Bambu la modifie. Les requêtes reprennent celles de [ha-bambu-filaments](https://github.com/Timmes123/ha-bambu-filaments) de Timmes123 (licence MIT).
 
 ## Codes de bobine
@@ -217,6 +219,7 @@ Le code est créé quand vous laissez le champ code vide. Vos propres marques re
 | `sensor.filament_print_count`, `sensor.filament_unassigned` | impressions enregistrées, grammes qui n'ont pu être rattachés à aucun emplacement |
 | `sensor.filament_print_cost` | coût prévu de l'impression en cours, sinon celui de la dernière (filament, énergie, prix moyen de l'électricité et sa provenance dans les attributs) |
 | `sensor.filament_month_usage`, `sensor.filament_month_cost` | grammes et coût des impressions du mois (remis à zéro le 1er, 12 derniers mois dans les attributs) |
+| `sensor.filament_bambu_studio_sync` | heure de la dernière synchronisation avec Bambu Studio ; dans les attributs : résultat (`ok` ou `error`), erreur, bobines importées, envoyées, archivées, vidées, poids corrigés, et `login_refused` quand le compte Bambu refuse la connexion |
 
 ## Actions
 
@@ -244,7 +247,7 @@ Les grammes sont une estimation : le poids du trancheur est calculé, pas mesur�
 
 ## Aide et retours
 
-Un bug, une fonction qui manque ? Ouvrez une issue sur ce dépôt GitHub. Les corrections de traduction sont les bienvenues aussi.
+Un bug, une fonction qui manque ? Ouvrez une issue sur ce dépôt GitHub. Joignez-y les **diagnostics** : **Paramètres → Appareils et services → Gestion bobine Bambu Lab → ⋮ → Télécharger les diagnostics**. Le fichier ne contient ni votre jeton Bambu, ni les numéros de série, ni vos notes et prix. Les corrections de traduction sont les bienvenues aussi.
 
 ## Licence
 

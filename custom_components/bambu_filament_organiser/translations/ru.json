@@ -147,6 +147,9 @@
       },
       "month_cost": {
         "name": "Затраты на печать за месяц"
+      },
+      "bambu_sync": {
+        "name": "Синхронизация с Bambu Studio"
       }
     },
     "select": {

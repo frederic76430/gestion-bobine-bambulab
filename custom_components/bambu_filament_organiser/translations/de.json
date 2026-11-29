@@ -147,6 +147,9 @@
       },
       "month_cost": {
         "name": "Druckkosten diesen Monat"
+      },
+      "bambu_sync": {
+        "name": "Abgleich mit Bambu Studio"
       }
     },
     "select": {

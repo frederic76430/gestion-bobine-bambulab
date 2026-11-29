@@ -47,3 +47,26 @@ async def test_old_entry_title_gets_the_new_name(hass: HomeAssistant, bambu) -> 
     await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     assert entry.title.startswith("Gestion bobine Bambu Lab (") and "03919C431400319" not in entry.title
+
+
+async def test_diagnostics_hide_serial_numbers(hass: HomeAssistant, bambu) -> None:
+    import json
+
+    from custom_components.bambu_filament_organiser.diagnostics import async_get_config_entry_diagnostics
+
+    entry = await setup(hass, bambu)
+    hass.config_entries.async_update_entry(bambu, options={"region": "Europe", "auth_token": "secret-token"})
+    spool = (await svc(hass, "add_spool", {"material": "PLA", "color_name": "Noir", "color": "#000000", "slot": "1", "note": "privé"}, True))["spool"]
+    diag = await async_get_config_entry_diagnostics(hass, entry)
+    text = json.dumps(diag)
+    assert "03919C431400319" not in text.upper() and "AMS0001" not in text
+    assert "secret-token" not in text and "privé" not in text
+    assert diag["bambu_lab"]["cloud"] is True and diag["slots"]["1"]["spool"] == spool["code"]
+    assert diag["entities"]["print_status"]["state"] == "idle"
+    assert any(s["id"] == spool["id"] for s in diag["spools"])
+
+
+async def test_sidebar_name_in_french(hass: HomeAssistant, bambu) -> None:
+    hass.config.language = "fr"
+    await setup(hass, bambu)
+    assert hass.data["frontend_panels"]["filament-organiser"].sidebar_title == "Bobines"

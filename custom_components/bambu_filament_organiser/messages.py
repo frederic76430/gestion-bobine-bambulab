@@ -8,6 +8,8 @@ from . import logic
 
 MESSAGES: dict[str, dict[str, str]] = {
     "en": {
+        "cloud_auth_title": "Bambu Studio: login refused",
+        "cloud_auth_body": "The Bambu account no longer accepts the login of the Bambu Lab integration (the token expired). Reconfigure the printer in the Bambu Lab integration (Settings → Devices & services → Bambu Lab → Reconfigure). The sync with Bambu Studio resumes after that.",
         "fm_new_title": "New spools in the Filament Manager",
         "fm_new_body": "{n} new spools in the Bambu Filament Manager: {list}. Nothing was added. Add them here or in the card (Bambu Filament Manager).",
         "fm_add": "Add them",
@@ -40,6 +42,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "empty_body": "{spool} in {slot} has reached 0 g by the count. Weigh it or mark it as empty.",
     },
     "sk": {
+        "cloud_auth_title": "Bambu Studio: prihlásenie odmietnuté",
+        "cloud_auth_body": "Bambu účet už neprijíma prihlásenie integrácie Bambu Lab (token vypršal). Nastavte tlačiareň v integrácii Bambu Lab znova (Nastavenia → Zariadenia a služby → Bambu Lab → Prekonfigurovať). Potom sa synchronizácia s Bambu Studiom obnoví.",
         "fm_new_title": "Nové cievky vo Filament Manageri",
         "fm_new_body": "V Bambu Filament Manageri je {n} nových cievok: {list}. Nič sa nepridalo. Pridajte ich tu alebo v karte (Bambu Filament Manager).",
         "fm_add": "Pridať ich",
@@ -72,6 +76,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "empty_body": "{spool} v {slot} má podľa výpočtu 0 g. Odváž ju alebo ju označ ako prázdnu.",
     },
     "cs": {
+        "cloud_auth_title": "Bambu Studio: přihlášení odmítnuto",
+        "cloud_auth_body": "Bambu účet už nepřijímá přihlášení integrace Bambu Lab (token vypršel). Nastavte tiskárnu v integraci Bambu Lab znovu (Nastavení → Zařízení a služby → Bambu Lab → Překonfigurovat). Poté se synchronizace s Bambu Studiem obnoví.",
         "fm_new_title": "Nové cívky ve Filament Manageru",
         "fm_new_body": "V Bambu Filament Manageru je {n} nových cívek: {list}. Nic se nepřidalo. Přidejte je zde nebo v kartě (Bambu Filament Manager).",
         "fm_add": "Přidat je",
@@ -104,6 +110,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "empty_body": "{spool} v {slot} má podle výpočtu 0 g. Zvažte ji nebo ji označte jako prázdnou.",
     },
     "de": {
+        "cloud_auth_title": "Bambu Studio: Anmeldung abgelehnt",
+        "cloud_auth_body": "Das Bambu-Konto akzeptiert die Anmeldung der Bambu-Lab-Integration nicht mehr (Token abgelaufen). Konfigurieren Sie den Drucker in der Bambu-Lab-Integration neu (Einstellungen → Geräte & Dienste → Bambu Lab → Neu konfigurieren). Danach läuft der Abgleich mit Bambu Studio wieder.",
         "fm_new_title": "Neue Spulen im Filament Manager",
         "fm_new_body": "{n} neue Spulen im Bambu Filament Manager: {list}. Es wurde nichts hinzugefügt. Hier oder in der Karte (Bambu Filament Manager) hinzufügen.",
         "fm_add": "Hinzufügen",
@@ -136,6 +144,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "empty_body": "{spool} in {slot} hat rechnerisch 0 g erreicht. Wiege sie oder markiere sie als leer.",
     },
     "fr": {
+        "cloud_auth_title": "Bambu Studio : connexion refusée",
+        "cloud_auth_body": "Le compte Bambu n'accepte plus la connexion de l'intégration Bambu Lab (jeton expiré). Reconfigurez l'imprimante dans l'intégration Bambu Lab (Paramètres → Appareils et services → Bambu Lab → Reconfigurer). La synchronisation avec Bambu Studio reprendra ensuite.",
         "fm_new_title": "Nouvelles bobines dans le Filament Manager",
         "fm_new_body": "{n} nouvelles bobines dans le Bambu Filament Manager : {list}. Rien n'a été ajouté. Ajoutez-les ici ou dans la carte (Bambu Filament Manager).",
         "fm_add": "Les ajouter",
@@ -168,6 +178,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "empty_body": "{spool} dans {slot} est à 0 g selon le calcul. Pesez-la ou marquez-la comme vide.",
     },
     "pl": {
+        "cloud_auth_title": "Bambu Studio: logowanie odrzucone",
+        "cloud_auth_body": "Konto Bambu nie akceptuje już logowania integracji Bambu Lab (token wygasł). Skonfiguruj ponownie drukarkę w integracji Bambu Lab (Ustawienia → Urządzenia i usługi → Bambu Lab → Skonfiguruj ponownie). Potem synchronizacja z Bambu Studio zostanie wznowiona.",
         "fm_new_title": "Nowe szpule w Filament Managerze",
         "fm_new_body": "W Bambu Filament Managerze jest {n} nowych szpul: {list}. Nic nie zostało dodane. Dodaj je tutaj lub w karcie (Bambu Filament Manager).",
         "fm_add": "Dodaj je",
@@ -200,6 +212,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "empty_body": "{spool} w {slot} ma według obliczeń 0 g. Zważ ją lub oznacz jako pustą.",
     },
     "ru": {
+        "cloud_auth_title": "Bambu Studio: вход отклонён",
+        "cloud_auth_body": "Аккаунт Bambu больше не принимает вход интеграции Bambu Lab (токен истёк). Перенастройте принтер в интеграции Bambu Lab (Настройки → Устройства и службы → Bambu Lab → Перенастроить). После этого синхронизация с Bambu Studio возобновится.",
         "fm_new_title": "Новые катушки в Filament Manager",
         "fm_new_body": "В Bambu Filament Manager {n} новых катушек: {list}. Ничего не добавлено. Добавьте их здесь или в карточке (Bambu Filament Manager).",
         "fm_add": "Добавить",
@@ -232,6 +246,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "empty_body": "У {spool} в {slot} по расчёту 0 г. Взвесьте её или отметьте как пустую.",
     },
     "es": {
+        "cloud_auth_title": "Bambu Studio: inicio de sesión rechazado",
+        "cloud_auth_body": "La cuenta Bambu ya no acepta el inicio de sesión de la integración Bambu Lab (token caducado). Vuelva a configurar la impresora en la integración Bambu Lab (Ajustes → Dispositivos y servicios → Bambu Lab → Reconfigurar). Después se reanudará la sincronización con Bambu Studio.",
         "fm_new_title": "Bobinas nuevas en el Filament Manager",
         "fm_new_body": "{n} bobinas nuevas en el Bambu Filament Manager: {list}. No se ha añadido nada. Añádelas aquí o en la tarjeta (Bambu Filament Manager).",
         "fm_add": "Añadirlas",
@@ -264,6 +280,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "empty_body": "{spool} en {slot} llega a 0 g según el cálculo. Pésala o márcala como vacía.",
     },
     "zh": {
+        "cloud_auth_title": "Bambu Studio：登录被拒绝",
+        "cloud_auth_body": "Bambu 账户不再接受 Bambu Lab 集成的登录（令牌已过期）。请在 Bambu Lab 集成中重新配置打印机（设置 → 设备与服务 → Bambu Lab → 重新配置）。之后与 Bambu Studio 的同步将恢复。",
         "fm_new_title": "耗材管理器中有新料盘",
         "fm_new_body": "Bambu 耗材管理器中有 {n} 个新料盘：{list}。未自动添加。可在此处或卡片（Bambu 耗材管理器）中添加。",
         "fm_add": "添加",
@@ -296,6 +314,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "empty_body": "按计算，{slot} 中的 {spool} 已到 0 g。请称重或将其标记为已用完。",
     },
     "ja": {
+        "cloud_auth_title": "Bambu Studio：ログインが拒否されました",
+        "cloud_auth_body": "Bambu アカウントが Bambu Lab 連携のログインを受け付けなくなりました（トークンの期限切れ）。Bambu Lab 連携でプリンターを再設定してください（設定 → デバイスとサービス → Bambu Lab → 再設定）。その後、Bambu Studio との同期が再開します。",
         "fm_new_title": "フィラメントマネージャーに新しいスプール",
         "fm_new_body": "Bambu フィラメントマネージャーに新しいスプールが {n} 個あります：{list}。自動では追加していません。ここかカード（Bambu フィラメントマネージャー）で追加してください。",
         "fm_add": "追加する",

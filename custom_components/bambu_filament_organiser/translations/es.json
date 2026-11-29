@@ -147,6 +147,9 @@
       },
       "month_cost": {
         "name": "Coste de impresión este mes"
+      },
+      "bambu_sync": {
+        "name": "Sincronización con Bambu Studio"
       }
     },
     "select": {

@@ -147,6 +147,9 @@
       },
       "month_cost": {
         "name": "今月の印刷コスト"
+      },
+      "bambu_sync": {
+        "name": "Bambu Studio 同期"
       }
     },
     "select": {

@@ -42,6 +42,8 @@ from .manager import FilamentManager, get_inventory
 
 _LOGGER = logging.getLogger(__name__)
 PUSH_INTERVAL = 1.0  # seconds between two inventory updates sent to one card
+# name of the side panel in the sidebar, in the language of Home Assistant
+SIDEBAR_TITLES = {"fr": "Bobines", "de": "Spulen", "es": "Bobinas", "sk": "Cievky", "cs": "Cívky", "pl": "Szpule", "ru": "Катушки", "zh": "料盘", "ja": "スプール"}
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 type FilamentConfigEntry = ConfigEntry[FilamentManager]
@@ -385,7 +387,7 @@ async def _register_panel(hass: HomeAssistant) -> None:
         hass,
         frontend_url_path=PANEL_URL,
         webcomponent_name="bambu-filament-organiser-panel",
-        sidebar_title="Filament",
+        sidebar_title=SIDEBAR_TITLES.get((hass.config.language or "en").split("-")[0].lower(), "Filament"),
         sidebar_icon="mdi:printer-3d-nozzle",
         module_url=f"{STATIC_URL}/panel.js?v={integration.version}",
         require_admin=False,

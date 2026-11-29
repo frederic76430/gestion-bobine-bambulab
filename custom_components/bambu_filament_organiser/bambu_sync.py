@@ -11,6 +11,7 @@ import re
 import time
 from typing import TYPE_CHECKING, Any
 
+from homeassistant.components import persistent_notification
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
@@ -25,6 +26,7 @@ from .const import (
     DEFAULT_FM_SYNC,
     DOMAIN,
 )
+from .messages import text
 
 if TYPE_CHECKING:
     from .manager import FilamentManager
@@ -36,6 +38,15 @@ _AMS_TRAY = re.compile(r"^(?P<dev>[^_]+)_(?P<serial>[^_]+)_AMS_(?P<ams>[^_]+)_tr
 _AMS_INDEX = re.compile(r"_AMS_(?P<n>\d+)$")
 # AMS model of ha-bambulab -> amsType of the Bambu cloud (same table as ha-bambu-filaments)
 _AMS_TYPE = {"AMS": 1, "AMS Lite": 2, "AMS 2 Pro": 3, "AMS HT": 4}
+
+
+def _err_text(err: ServiceValidationError) -> str:
+    """The message of an error, also where no translation is loaded (in the background)."""
+    msg = str(err)
+    if msg and msg != err.translation_key:
+        return msg
+    extra = (err.translation_placeholders or {}).get("error")
+    return f"{err.translation_key}: {extra}" if extra else str(err.translation_key or "error")
 
 
 class BambuSync:
@@ -194,6 +205,44 @@ class BambuSync:
         return await self._async_export(client, catalog, hits, wanted)
 
     async def async_full_sync(self: FilamentManager) -> dict[str, Any]:
+        """The two-way sync, remembered for the 'Bambu Studio sync' sensor (time and result)."""
+        try:
+            res = await self._async_full_sync()
+        except ServiceValidationError as err:
+            self._sync_done(None, err)
+            raise
+        self._sync_done(res, None)
+        return res
+
+    def _sync_done(self: FilamentManager, res: dict[str, Any] | None, err: ServiceValidationError | None) -> None:
+        error = _err_text(err) if err else (res or {}).get("error")
+        self.data["fm_sync_last"] = {
+            "at": time.time(),
+            "ok": not error,
+            "error": error or None,
+            "imported": (res or {}).get("imported", 0),
+            "sent": (res or {}).get("linked", 0),
+            "archived": len((res or {}).get("archived") or []),
+            "emptied": len((res or {}).get("emptied") or []),
+            "weights": (res or {}).get("weights", 0),
+        }
+        if err is not None:
+            self._cloud_problem(err)
+        elif not error and self.data.get("cloud_auth_warned"):
+            self.data["cloud_auth_warned"] = False  # working again
+            persistent_notification.async_dismiss(self.hass, f"{DOMAIN}_cloud_auth")
+        self.inv.save()
+        self._update()
+
+    def _cloud_problem(self: FilamentManager, err: ServiceValidationError) -> None:
+        """The Bambu account refused the token of ha-bambulab: say so once, nothing works until it is renewed."""
+        if err.translation_key != "cloud_auth" or self.data.get("cloud_auth_warned"):
+            return
+        self.data["cloud_auth_warned"] = True
+        self.inv.save()
+        self._notify("cloud_auth", text(self.language, "cloud_auth_title"), text(self.language, "cloud_auth_body"))
+
+    async def _async_full_sync(self: FilamentManager) -> dict[str, Any]:
         """Both ways in one go: import the spools created in Bambu Studio (spools that are probably
         ours are only linked), then send ours, archive the ones deleted there, mark the ones emptied
         there, write our weights and, when set in the options, the AMS slots."""
@@ -287,7 +336,7 @@ class BambuSync:
         except ServiceValidationError as err:
             if not (created or unlinked or profiles or weights or archived or emptied or imported):
                 raise
-            error = str(err) or err.translation_key  # partly done: keep what was done
+            error = _err_text(err)  # partly done: keep what was done
         finally:
             self._after_inventory_change()
         return {
@@ -309,7 +358,7 @@ class BambuSync:
         try:
             res = await self.async_full_sync()
         except ServiceValidationError as err:
-            _LOGGER.warning("Bambu Studio sync skipped: %s", err)
+            _LOGGER.warning("Bambu Studio sync skipped: %s", _err_text(err))
             return
         if res.get("error"):
             _LOGGER.warning("Bambu Studio sync partly done: %s", res["error"])
@@ -341,7 +390,8 @@ class BambuSync:
                 spool["fm_g"] = grams
             self.inv.save()
         except ServiceValidationError as err:
-            _LOGGER.warning("Bambu Studio not updated: %s", err)
+            _LOGGER.warning("Bambu Studio not updated: %s", _err_text(err))
+            self._cloud_problem(err)
 
     # ------------------------------------------------------------ AMS slots in Bambu Studio
 
@@ -395,7 +445,8 @@ class BambuSync:
             for dev_id, mappings in by_printer.items():
                 await self._cloud(client.slot_mappings_sync, dev_id, mappings)
         except ServiceValidationError as err:
-            _LOGGER.warning("AMS slots not updated in Bambu Studio: %s", err)
+            _LOGGER.warning("AMS slots not updated in Bambu Studio: %s", _err_text(err))
+            self._cloud_problem(err)
         finally:
             self._slot_task = None
             if self._slot_dirty:

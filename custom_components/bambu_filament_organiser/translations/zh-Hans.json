@@ -147,6 +147,9 @@
       },
       "month_cost": {
         "name": "本月打印成本"
+      },
+      "bambu_sync": {
+        "name": "Bambu Studio 同步"
       }
     },
     "select": {

@@ -147,6 +147,9 @@
       },
       "month_cost": {
         "name": "Náklady na tisk tento měsíc"
+      },
+      "bambu_sync": {
+        "name": "Synchronizace s Bambu Studiem"
       }
     },
     "select": {

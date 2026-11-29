@@ -147,6 +147,9 @@
       },
       "month_cost": {
         "name": "Náklady na tlač tento mesiac"
+      },
+      "bambu_sync": {
+        "name": "Synchronizácia s Bambu Studiom"
       }
     },
     "select": {
