@@ -1,5 +1,7 @@
 # Bambu Auto Filament Organiser
 
+**English** · [Français](README.fr.md)
+
 [![hacs_badge](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/integration)
 [![Validate](https://github.com/spikerHC/bambu-auto-filament-organiser/actions/workflows/validate.yml/badge.svg)](https://github.com/spikerHC/bambu-auto-filament-organiser/actions/workflows/validate.yml)
 [![Release](https://img.shields.io/github/v/release/spikerHC/bambu-auto-filament-organiser)](https://github.com/spikerHC/bambu-auto-filament-organiser/releases/latest)
@@ -200,7 +202,7 @@ The code is created when you leave the code field empty. Brands of your own get 
 
 ## Actions
 
-`add_spool`, `update_spool`, `remove_spool`, `assign_slot`, `weigh_spool`, `set_empty_spool_weight`, `set_brand`, `set_material`, `import_spools`, `add_spool_from_slot`, `filament_manager_preview`, `filament_manager_import`, `filament_manager_undo`, `revert_print`, `get_inventory` (all under `bambu_filament_organiser.`). With several printers, the slot actions take an optional `printer` (its name or serial number); without it the first printer is used. They are described in **Developer tools → Actions**.
+`add_spool`, `update_spool`, `remove_spool`, `assign_slot`, `weigh_spool`, `set_empty_spool_weight`, `set_brand`, `set_material`, `import_spools`, `add_spool_from_slot`, `filament_manager_preview`, `filament_manager_import`, `filament_manager_undo`, `filament_manager_export`, `revert_print`, `get_inventory` (all under `bambu_filament_organiser.`). With several printers, the slot actions take an optional `printer` (its name or serial number); without it the first printer is used. They are described in **Developer tools → Actions**.
 
 ## Events
 
