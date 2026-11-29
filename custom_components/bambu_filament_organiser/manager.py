@@ -1503,7 +1503,8 @@ class FilamentManager:
         todo: list[dict] = []
         created: list[str] = []
         unlinked: list[str] = []
-        profiles = weights = recreated = 0
+        profiles = weights = 0
+        archived: list[str] = []
         error = None
         try:
             try:
@@ -1514,13 +1515,17 @@ class FilamentManager:
                 catalog = []  # without the catalog the spools are created without a slicer profile
             hits = await self._cloud(client.get_spools)
             known = {h.get("id") for h in hits}
-            # Home Assistant is the reference: a spool deleted in Bambu Studio is created again
+            # a spool deleted in Bambu Studio is archived here (not deleted: it can be brought back,
+            # its prints stay). An empty answer is not trusted: it would archive every spool.
             there = {str(h.get("id")) for h in hits}
-            for spool in self.spools():
-                if logic.is_active(spool) and spool.get("fm_id") and str(spool["fm_id"]) not in there and (wanted is None or spool["id"] in wanted):
-                    spool.pop("fm_id", None)
-                    spool.pop("fm_g", None)
-                    recreated += 1
+            if hits and wanted is None:
+                for spool in self.spools():
+                    if logic.is_active(spool) and spool.get("fm_id") and str(spool["fm_id"]) not in there:
+                        spool.pop("fm_id", None)
+                        spool.pop("fm_g", None)
+                        spool["archived"] = True
+                        self.inv.release(spool["id"])
+                        archived.append(spool.get("code") or spool["id"])
             todo = [s for s in self.cloud_todo() if wanted is None or s["id"] in wanted]
             # spools sent before 0.9.3 have no slicer profile, so Bambu Studio did not offer them for AMS slots
             ours = {str(s.get("fm_id")): s for s in self.data["spools"].values() if s.get("fm_id")}
@@ -1556,11 +1561,11 @@ class FilamentManager:
                 spool["fm_g"] = payload["netWeight"]
                 created.append(spool["id"])
         except ServiceValidationError as err:
-            if not created and not unlinked and not profiles and not weights and not recreated:
+            if not created and not unlinked and not profiles and not weights and not archived:
                 raise
             error = str(err) or err.translation_key  # partly done: keep what was created
         finally:
-            if created or unlinked or recreated or weights:
+            if created or unlinked or archived or weights:
                 self._after_inventory_change()
         return {
             "created": len(created) + len(unlinked),
@@ -1568,7 +1573,7 @@ class FilamentManager:
             "unlinked": unlinked,
             "profiles": profiles,
             "weights": weights,
-            "recreated": recreated,
+            "archived": archived,
             "left": len(todo) - len(created) - len(unlinked),
             "error": error,
         }
