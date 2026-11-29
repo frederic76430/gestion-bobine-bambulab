@@ -1300,6 +1300,7 @@ class FilamentManager(BambuSync):
             "humidity": self.humidity(),
             "currency": self.currency,
             "summary": self.summary(),
+            "bambu_sync": {**(self.data.get("fm_sync_last") or {}), "login_refused": bool(self.data.get("cloud_auth_warned"))},
             "entry_id": self.entry.entry_id,
             "printers": [{"entry_id": m.entry.entry_id, "name": m.printer_name} for m in self.inv.printers()],
             "printer": {

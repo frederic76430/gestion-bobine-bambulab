@@ -190,6 +190,8 @@ Chaque bobine est liée à sa copie dans Bambu Studio : elle n'est jamais créé
 
 Les actions `filament_manager_sync` (tout) et `filament_manager_export` (seulement l'envoi) font la même chose que le bouton.
 
+**Dans le panneau Bobines**, le bandeau affiche l'heure de la dernière synchronisation (ou un avertissement si elle a échoué ; le détail s'affiche en survolant le texte) et un bouton **Synchroniser**.
+
 **Si la synchronisation ne marche plus.** Le capteur `sensor.filament_bambu_studio_sync` montre l'heure et le résultat de la dernière synchronisation. Quand le compte Bambu refuse la connexion (le jeton de l'intégration Bambu Lab a expiré, environ tous les 90 jours), vous recevez une notification : reconfigurez l'imprimante dans l'intégration Bambu Lab (**Paramètres → Appareils et services → Bambu Lab → Reconfigurer**), et la synchronisation reprend.
 
 Ces fonctions utilisent l'API cloud **non officielle** de Bambu et peuvent cesser de fonctionner si Bambu la modifie. Les requêtes reprennent celles de [ha-bambu-filaments](https://github.com/Timmes123/ha-bambu-filaments) de Timmes123 (licence MIT).

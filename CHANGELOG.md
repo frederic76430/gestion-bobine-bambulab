@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.11.1
+
+- Le bandeau du panneau **Bobines** affiche l'état de la synchronisation avec Bambu Studio (« ✓ Bambu Studio synchronisé il y a 12 minutes », ou un avertissement en cas d'erreur ou de connexion refusée) et un bouton **Synchroniser**.
+
 ## 0.11.0
 
 - Nouveau capteur **Synchronisation Bambu Studio** (`sensor.filament_bambu_studio_sync`) : heure et résultat de la dernière synchronisation, avec ce qu'elle a fait.

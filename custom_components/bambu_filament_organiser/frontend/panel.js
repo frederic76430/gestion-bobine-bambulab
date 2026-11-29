@@ -12,6 +12,12 @@ class FilamentOrganiserPanel extends HTMLElement {
       header h1{font-size:20px;font-weight:400;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       header .sum{font-size:14px;opacity:.85;white-space:nowrap}
       @media (max-width:600px){header .sum{display:none}}
+      header .sync{display:flex;align-items:center;gap:8px;font-size:14px;white-space:nowrap;min-width:0;padding-left:12px;border-left:1px solid rgba(255,255,255,.35)}
+      header .sync .st{opacity:.9;overflow:hidden;text-overflow:ellipsis}
+      header .sync .st.bad{font-weight:600;background:rgba(0,0,0,.25);border-radius:6px;padding:2px 8px;opacity:1}
+      header .sync button.go{display:inline-flex;align-items:center;font-size:13px;border:1px solid currentColor;border-radius:8px;padding:3px 10px;opacity:.9}
+      header .sync button.go:disabled{opacity:.5;cursor:default}
+      @media (max-width:900px){header .sync .st{display:none}}
       button{background:none;border:0;color:inherit;font-size:22px;cursor:pointer;display:none}
       header .sp{flex:1}
       :host([scheme=bambu]){background:#1b1b1e;color:#efeff0}
@@ -20,7 +26,7 @@ class FilamentOrganiserPanel extends HTMLElement {
       header select option{color:#000}
       .wrap{max-width:1800px;margin:0 auto;padding:16px}
       @media (max-width:600px){.wrap{padding:8px}}
-    </style><header><button id="menu" aria-label="menu">☰</button><h1>Gestion bobine Bambu Lab</h1><span class="sum" id="sum"></span><span class="sp"></span><select id="scheme" aria-label="scheme"></select></header><div class="wrap"></div>`;
+    </style><header><button id="menu" aria-label="menu">☰</button><h1>Gestion bobine Bambu Lab</h1><span class="sum" id="sum"></span><span class="sync" id="sync" hidden><span class="st" id="syncst"></span><button class="go" id="syncgo"></button></span><span class="sp"></span><select id="scheme" aria-label="scheme"></select></header><div class="wrap"></div>`;
     customElements.whenDefined("bambu-filament-organiser-card").then(() => {
       this.card = document.createElement("bambu-filament-organiser-card");
       this.card.setConfig({sections: ["printer", "ams", "code", "low", "shelf", "history"], scheme: this.scheme});
@@ -29,6 +35,8 @@ class FilamentOrganiserPanel extends HTMLElement {
       this.shadowRoot.querySelector(".wrap").appendChild(this.card);
       if (this._hass) this.card.hass = this._hass;
     });
+    this.shadowRoot.getElementById("syncgo").onclick = () => this._syncNow();
+    this._tick = setInterval(() => this._summary(), 60000);  // "12 min ago" stays right
     this.shadowRoot.getElementById("menu").onclick = () => this.dispatchEvent(new Event("hass-toggle-menu", {bubbles: true, composed: true}));
   }
   // colour scheme of the panel, remembered in this browser
@@ -56,7 +64,44 @@ class FilamentOrganiserPanel extends HTMLElement {
     const kg = new Intl.NumberFormat(lang, {minimumFractionDigits: 1, maximumFractionDigits: 1}).format((Number(s.total_g) || 0) / 1000);
     const n = Number(s.spools) || 0;
     el.textContent = `${n} ${n === 1 ? (t.spool1 || "bobine") : (t.spoolsN || "bobines")} · ${kg} kg`;
+    this._syncState(lang, t);
   }
+  // last two-way sync with Bambu Studio, and a button to run it now
+  _syncState(lang, t) {
+    const box = this.shadowRoot.getElementById("sync"), st = this.shadowRoot.getElementById("syncst"), go = this.shadowRoot.getElementById("syncgo");
+    const d = this.card?._data;
+    if (!d || !t.hdrSync) { box.hidden = true; return; }
+    box.hidden = false;
+    const last = d.bambu_sync || {};
+    go.textContent = this._busy ? t.hdrSyncing : t.hdrSync;
+    go.disabled = !!this._busy;
+    st.classList.remove("bad");
+    st.title = last.error || "";
+    if (last.login_refused) { st.textContent = "⚠ " + t.hdrSyncLogin; st.classList.add("bad"); return; }
+    if (!last.at) { st.textContent = t.hdrSyncNever; return; }
+    if (last.ok === false) { st.textContent = "⚠ " + t.hdrSyncErr; st.classList.add("bad"); return; }
+    st.textContent = "✓ " + t.hdrSyncOk.replace("{t}", this._ago(last.at, lang));
+  }
+  _ago(at, lang) {
+    const s = Math.round(Date.now() / 1000 - at), rtf = new Intl.RelativeTimeFormat(lang, {numeric: "auto"});
+    if (s < 60) return rtf.format(0, "second");
+    if (s < 3600) return rtf.format(-Math.round(s / 60), "minute");
+    if (s < 86400) return rtf.format(-Math.round(s / 3600), "hour");
+    return rtf.format(-Math.round(s / 86400), "day");
+  }
+  async _syncNow() {
+    if (this._busy || !this._hass) return;
+    this._busy = true; this._summary();
+    try {
+      await this._hass.callService("bambu_filament_organiser", "filament_manager_sync", {}, undefined, false, true);
+    } catch (e) {
+      // the error is kept by the integration and shown here as "sync failed" (details in the tooltip)
+    } finally {
+      this._busy = false; this._summary();
+    }
+  }
+  disconnectedCallback() { clearInterval(this._tick); this._tick = null; }
+  connectedCallback() { if (!this._tick) this._tick = setInterval(() => this._summary(), 60000); }
   set narrow(v) { this.shadowRoot.getElementById("menu").style.display = v ? "block" : "none"; }
   set panel(v) {}
 }
