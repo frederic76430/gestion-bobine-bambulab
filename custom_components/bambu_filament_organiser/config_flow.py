@@ -19,7 +19,11 @@ from .const import (
     CONF_ENERGY_SENSOR,
     CONF_ENERGY_PRICE_ENTITY,
     CONF_FM_DAILY,
+    CONF_FM_AUTO,
+    CONF_FM_SLOTS,
     CONF_FM_SYNC,
+    DEFAULT_FM_AUTO,
+    DEFAULT_FM_SLOTS,
     DEFAULT_FM_SYNC,
     CONF_DRY_DAYS,
     CONF_HUMIDITY_SENSOR,
@@ -200,6 +204,8 @@ def _default_options() -> dict[str, Any]:
         CONF_PRINTER_POWER: DEFAULT_PRINTER_POWER,
         CONF_FM_DAILY: DEFAULT_FM_DAILY,
         CONF_FM_SYNC: DEFAULT_FM_SYNC,
+        CONF_FM_SLOTS: DEFAULT_FM_SLOTS,
+        CONF_FM_AUTO: DEFAULT_FM_AUTO,
         CONF_DRY_DAYS: DEFAULT_DRY_DAYS,
         CONF_HUMIDITY_MAX: DEFAULT_HUMIDITY_MAX,
     }
@@ -253,6 +259,10 @@ class FilamentOrganiserOptionsFlow(OptionsFlow):
                 ): selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor", device_class="energy")),
                 vol.Required(CONF_FM_DAILY, default=opts[CONF_FM_DAILY]): selector.BooleanSelector(),
                 vol.Required(CONF_FM_SYNC, default=opts[CONF_FM_SYNC]): selector.BooleanSelector(),
+                vol.Required(CONF_FM_SLOTS, default=opts[CONF_FM_SLOTS]): selector.BooleanSelector(),
+                vol.Required(CONF_FM_AUTO, default=opts[CONF_FM_AUTO]): selector.NumberSelector(
+                    selector.NumberSelectorConfig(min=0, max=168, step=1, unit_of_measurement="h", mode=selector.NumberSelectorMode.BOX)
+                ),
                 vol.Required(CONF_DRY_DAYS, default=opts[CONF_DRY_DAYS]): selector.NumberSelector(
                     selector.NumberSelectorConfig(min=0, max=365, step=1, mode=selector.NumberSelectorMode.BOX)
                 ),

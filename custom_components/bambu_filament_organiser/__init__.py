@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
+import time
 from typing import Any
 
 import voluptuous as vol
@@ -15,6 +16,7 @@ from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, Supp
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
+from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
@@ -32,6 +34,7 @@ from .discovery import discover
 from .manager import FilamentManager, get_inventory
 
 _LOGGER = logging.getLogger(__name__)
+PUSH_INTERVAL = 1.0  # seconds between two inventory updates sent to one card
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 type FilamentConfigEntry = ConfigEntry[FilamentManager]
@@ -220,6 +223,11 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         supports_response=SupportsResponse.OPTIONAL,
     )
 
+    async def fm_sync(call: ServiceCall) -> ServiceResponse:
+        return await _manager(hass).async_full_sync()
+
+    reg(DOMAIN, "filament_manager_sync", fm_sync, vol.Schema({}), supports_response=SupportsResponse.OPTIONAL)
+
     async def set_brand(call: ServiceCall) -> ServiceResponse:
         return await _manager(hass).async_set_brand(call.data["brand"], call.data.get("abbreviation"), call.data.get("tare_g"))
 
@@ -281,13 +289,37 @@ async def ws_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConn
         connection.send_error(msg["id"], "not_loaded", "Bambu Auto Filament Organiser is not set up")
         return
 
+    # the whole inventory goes out at most once a second: a running print changes something
+    # every few seconds, and every open card would get the whole inventory each time
+    timer: dict[str, Any] = {"last": 0.0, "pending": None}
+
     @callback
-    def push() -> None:
+    def send(_now: Any = None) -> None:
+        timer["pending"] = None
+        timer["last"] = time.monotonic()
         connection.send_message(websocket_api.event_message(msg["id"], mgr.snapshot_for_panel()))
 
-    connection.subscriptions[msg["id"]] = async_dispatcher_connect(hass, SIGNAL_UPDATE, push)
+    @callback
+    def push() -> None:
+        if timer["pending"] is not None:
+            return
+        wait = PUSH_INTERVAL - (time.monotonic() - timer["last"])
+        if wait <= 0:
+            send()
+        else:
+            timer["pending"] = async_call_later(hass, wait, send)
+
+    unsub = async_dispatcher_connect(hass, SIGNAL_UPDATE, push)
+
+    @callback
+    def stop() -> None:
+        unsub()
+        if timer["pending"] is not None:
+            timer["pending"]()
+
+    connection.subscriptions[msg["id"]] = stop
     connection.send_result(msg["id"])
-    push()
+    send()
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: FilamentConfigEntry) -> bool:

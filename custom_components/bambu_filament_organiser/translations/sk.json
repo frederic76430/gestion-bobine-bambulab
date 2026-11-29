@@ -67,7 +67,9 @@
           "dry_days": "Pripomenúť sušenie po (dňoch)",
           "humidity_sensor": "Senzor vlhkosti (nepovinné)",
           "humidity_max": "Najvyššia vlhkosť (%)",
-          "fm_sync": "Udržiavať gramy v Bambu Studiu aktuálne"
+          "fm_sync": "Udržiavať gramy v Bambu Studiu aktuálne",
+          "fm_slots": "Zobraziť sloty AMS v Bambu Studiu (experimentálne)",
+          "fm_auto_hours": "Synchronizovať s Bambu Studiom každých (hodín)"
         },
         "data_description": {
           "low_threshold": "Súčet gramov jednej farby (všetky cievky rovnakého materiálu, farby a povrchu), pri ktorom príde upozornenie.",
@@ -84,7 +86,9 @@
           "dry_days": "Pripomenie vysušiť cievku v AMS po toľkých dňoch od dátumu sušenia zadaného v úprave cievky. 0 vypne pripomienky.",
           "humidity_sensor": "Vlhkosť pri filamente, napr. vlhkosť AMS alebo senzor v suchom boxe. Zobrazí sa v karte a pri vysokej vlhkosti príde upozornenie.",
           "humidity_max": "Nad touto vlhkosťou príde upozornenie.",
-          "fm_sync": "Po každej tlači a každom vážení sa zostávajúce gramy cievok poslaných do Bambu Studia zapíšu aj do Bambu Filament Managera. Používa neoficiálne API Bambu cloudu."
+          "fm_sync": "Po každej tlači a každom vážení sa zostávajúce gramy cievok poslaných do Bambu Studia zapíšu aj do Bambu Filament Managera. Používa neoficiálne API Bambu cloudu.",
+          "fm_slots": "Keď sa tu cievka vloží do slotu, Bambu Studio zobrazí tú istú cievku v tomto slote AMS. Používa neoficiálne, zatiaľ neoverené volanie Bambu cloudu.",
+          "fm_auto_hours": "Synchronizácia oboma smermi s Bambu Studiom každých niekoľko hodín. 0: len tlačidlom."
         }
       }
     }
@@ -579,6 +583,10 @@
           "description": "Kódy alebo id cievok na odoslanie. Prázdne: všetky cievky v sklade, ktoré ešte nie sú v Bambu Studiu."
         }
       }
+    },
+    "filament_manager_sync": {
+      "name": "Filament Manager: synchronizovať s Bambu Studiom",
+      "description": "Oboma smermi: cievky vytvorené v Bambu Studiu sa naimportujú (tie, ktoré tu pravdepodobne už sú, sa len prepoja), cievky z tohto skladu sa tam vytvoria, tam zmazané sa tu archivujú, tam vyprázdnené sa tu označia ako prázdne a gramy z Home Assistanta sa tam zapíšu."
     }
   }
 }

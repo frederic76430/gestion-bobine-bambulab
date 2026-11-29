@@ -56,7 +56,7 @@ Copiez `custom_components/bambu_filament_organiser` de la dernière release dans
 - **Elle se souvient de vos bobines.** Quand vous choisissez une bobine à la main pour un emplacement, la couleur signalée par l'AMS (et la puce RFID d'une bobine Bambu Lab) est mémorisée : la prochaine fois, la même bobine est reconnue exactement, même si vous en avez plusieurs de la même couleur. Une bobine ajoutée depuis l'AMS reçoit le nom de couleur Bambu et la marque quand l'AMS les signale.
 - **Étiquettes QR et NFC.** Chaque bobine a une étiquette avec un code QR. Imprimez-la, ou écrivez le tag sur un autocollant NFC. Scannez-la avec l'app Home Assistant et votre téléphone vous demande dans quel emplacement vous avez mis la bobine ; un appui et l'inventaire est à jour. Scanner une bobine déjà dans un emplacement propose aussi *Retirée*.
 - **Import depuis le Bambu Filament Manager.** Si vous gérez vos bobines dans le Filament Manager de Bambu Handy ou de Bambu Studio, importez-les d'un coup. Un aperçu s'affiche d'abord : nouvelles bobines, bobines que vous avez probablement déjà, et différences de poids. Rien n'est jamais écrasé dans votre inventaire, et le dernier import peut être annulé.
-- **Envoi vers Bambu Studio.** Dans l'autre sens : vos bobines sont créées dans le Bambu Filament Manager, liées à un profil Bambu Studio, et leurs poids peuvent être tenus à jour après chaque impression (voir [Envoyer les bobines vers Bambu Studio](#envoyer-les-bobines-vers-bambu-studio)).
+- **Synchronisation avec Bambu Studio.** Un bouton, dans les deux sens : bobines créées, supprimées ou vidées dans Bambu Studio, bobines d'ici envoyées là-bas avec un profil de trancheur, poids tenus à jour, et en option les emplacements de l'AMS (voir [Synchroniser avec Bambu Studio](#synchroniser-avec-bambu-studio)).
 - **Vérification avant l'impression.** Quand une impression démarre et qu'une bobine a moins de filament que nécessaire, vous êtes prévenu tout de suite, pas au moment où elle se vide.
 - **Coût des impressions.** Chaque impression a son coût : le filament utilisé (prix de la bobine divisé par son poids net) plus l'énergie (puissance de l'imprimante × durée, ou la consommation réelle mesurée par le compteur d'une prise connectée).
 - **Tarifs heures creuses et dynamiques.** Au lieu d'un prix fixe, choisissez une entité avec le prix actuel de l'électricité (Tempo, heures pleines/creuses, Tibber, Octopus Agile, Nord Pool, ENTSO-E, un capteur template ou un `input_number`). L'énergie d'une impression est additionnée minute par minute au prix de cette minute : une impression qui traverse un changement de tarif est comptée correctement. Les prix par kWh, MWh, Wh et en centimes fonctionnent. Quand l'entité n'a pas de valeur, le prix fixe est utilisé. L'impression enregistrée indique le prix moyen (`energy_price_avg`) et sa provenance (`energy_price_source` : `entity` ou `fixed`).
@@ -163,23 +163,34 @@ Les bobines qui ressemblent à celles que vous avez déjà (même matériau, cou
 
 **Vérification quotidienne.** Activez *Vérifier le Bambu Filament Manager chaque jour* dans les options. Une fois par jour (10:00), les nouvelles bobines y sont recherchées. Rien n'est ajouté tout seul : vous recevez une notification avec un bouton **Les ajouter** sur votre téléphone, ou vous les ajoutez sur l'étagère comme ci-dessus. Chaque bobine n'est proposée qu'une fois.
 
-## Envoyer les bobines vers Bambu Studio
+## Synchroniser avec Bambu Studio
 
-Dans l'autre sens : les bobines de cet inventaire que le Bambu Filament Manager n'a pas encore y sont créées, pour que **Bambu Studio et Bambu Handy les affichent**.
+Un seul bouton tient l'inventaire et le Bambu Filament Manager (Bambu Studio, Bambu Handy) en accord, **dans les deux sens**.
 
 1. L'imprimante doit être connectée **via le cloud Bambu** dans ha-bambulab (pas en LAN seul). Pas de nouvelle connexion : le compte Bambu de l'imprimante est utilisé.
-2. Ouvrez **Bambu Filament Manager** sur l'étagère. **Importez d'abord** : les bobines déjà présentes dans le Filament Manager sont alors seulement liées, pas créées une deuxième fois.
-3. Cliquez sur **Envoyer N bobines** sous *Envoyer vers Bambu Studio*.
+2. Sur l'étagère, ouvrez **Bambu Filament Manager** et cliquez sur **Synchroniser avec Bambu Studio** (ou **Envoyer N bobines** quand des bobines ne sont pas encore là-bas).
 
-Chaque bobine envoyée est liée : elle n'est jamais envoyée deux fois et l'import l'ignore. Chaque bobine reçoit un profil de trancheur Bambu Studio : le profil Bambu Lab de la même gamme, sinon le profil Generic du matériau (par exemple Generic PETG pour un PETG Sunlu). Bambu Studio ne propose que les bobines qui ont un profil quand vous configurez un emplacement de l'AMS. Quand tout est envoyé, le bouton devient **Synchroniser avec Bambu Studio**. Home Assistant sert alors de référence :
+Ce que fait la synchronisation :
 
-- une bobine supprimée dans Bambu Studio est **archivée** dans Home Assistant (retirée de l'étagère et de son emplacement, son historique est conservé ; pour la récupérer, cochez **archivées** sur l'étagère, ouvrez la bobine et cliquez sur **Restaurer**) ;
-- un poids différent dans Bambu Studio (bobine vidée ou modifiée là-bas) est remis à la valeur de Home Assistant ;
-- les bobines envoyées sans profil reçoivent leur profil.
+- **Bobines créées dans Bambu Studio** : importées ici. Celles qui ressemblent à une bobine que vous avez déjà (même matériau, couleur et marque) sont seulement liées, pas ajoutées une deuxième fois.
+- **Bobines de cet inventaire** : créées dans Bambu Studio, chacune avec un profil de trancheur (le profil Bambu Lab de la même gamme, sinon le profil Generic du matériau, par exemple Generic PETG pour un PETG Sunlu). Bambu Studio ne propose que les bobines qui ont un profil quand vous configurez un emplacement de l'AMS.
+- **Bobines supprimées dans Bambu Studio** : **archivées** ici (retirées de l'étagère et de leur emplacement, historique conservé). Pour en récupérer une, cochez **archivées** sur l'étagère, ouvrez la bobine et cliquez sur **Restaurer**.
+- **Bobines vidées dans Bambu Studio** : marquées **vides** ici, une seule fois (si vous la remettez en service ici, la synchronisation suivante ne la revide pas).
+- **Poids** : ceux de Home Assistant sont écrits dans Bambu Studio. Les grammes se gèrent ici ; une modification de poids faite dans Bambu Studio est remplacée.
 
-**Utiliser une bobine dans Bambu Studio.** Dans l'onglet **Appareil**, cliquez sur un emplacement de l'AMS et choisissez la bobine dans la liste. Bambu ne décompte pas lui-même le filament des bobines d'autres marques : activez **Tenir les poids à jour dans Bambu Studio** dans les options pour que les grammes restants des bobines envoyées soient écrits dans le Filament Manager après chaque impression, pesée ou annulation. L'action `filament_manager_export` fait la même chose que le bouton.
+Chaque bobine est liée à sa copie dans Bambu Studio : elle n'est jamais créée deux fois.
 
-Cette fonction utilise l'API cloud **non officielle** de Bambu et peut cesser de fonctionner si Bambu la modifie. Les requêtes reprennent celles de [ha-bambu-filaments](https://github.com/Timmes123/ha-bambu-filaments) de Timmes123 (licence MIT).
+**Options** (dans *Configurer*) :
+
+- **Tenir les poids à jour dans Bambu Studio** : après chaque impression, pesée ou annulation, les grammes restants partent tout de suite dans le Filament Manager. Bambu ne décompte pas lui-même le filament des bobines d'autres marques.
+- **Synchroniser avec Bambu Studio toutes les (heures)** : lance la synchronisation automatiquement (0 : seulement avec le bouton). Les problèmes éventuels vont dans le journal de Home Assistant.
+- **Afficher les emplacements de l'AMS dans Bambu Studio (expérimental)** : quand vous mettez une bobine dans un emplacement ici, Bambu Studio affiche la même bobine dans cet emplacement de l'AMS. Ça ne touche pas l'imprimante. Cette fonction utilise un appel du cloud Bambu qui n'a pas encore été vérifié sur une vraie imprimante : si Bambu Studio n'affiche rien, désactivez-la.
+
+**Utiliser une bobine dans Bambu Studio.** Dans l'onglet **Appareil**, cliquez sur un emplacement de l'AMS et choisissez la bobine dans la liste. L'association faite là-bas ne remonte pas ici : associez aussi la bobine à l'emplacement dans Home Assistant pour que ses grammes soient décomptés.
+
+Les actions `filament_manager_sync` (tout) et `filament_manager_export` (seulement l'envoi) font la même chose que le bouton.
+
+Ces fonctions utilisent l'API cloud **non officielle** de Bambu et peuvent cesser de fonctionner si Bambu la modifie. Les requêtes reprennent celles de [ha-bambu-filaments](https://github.com/Timmes123/ha-bambu-filaments) de Timmes123 (licence MIT).
 
 ## Codes de bobine
 
@@ -209,7 +220,7 @@ Le code est créé quand vous laissez le champ code vide. Vos propres marques re
 
 ## Actions
 
-`add_spool`, `update_spool`, `remove_spool`, `assign_slot`, `weigh_spool`, `set_empty_spool_weight`, `set_brand`, `set_material`, `import_spools`, `add_spool_from_slot`, `filament_manager_preview`, `filament_manager_import`, `filament_manager_undo`, `filament_manager_export`, `revert_print`, `get_inventory` (toutes sous `bambu_filament_organiser.`). Avec plusieurs imprimantes, les actions sur les emplacements acceptent un `printer` facultatif (son nom ou son numéro de série) ; sans lui, la première imprimante est utilisée. Elles sont décrites dans **Outils de développement → Actions**.
+`add_spool`, `update_spool`, `remove_spool`, `assign_slot`, `weigh_spool`, `set_empty_spool_weight`, `set_brand`, `set_material`, `import_spools`, `add_spool_from_slot`, `filament_manager_preview`, `filament_manager_import`, `filament_manager_undo`, `filament_manager_sync`, `filament_manager_export`, `revert_print`, `get_inventory` (toutes sous `bambu_filament_organiser.`). Avec plusieurs imprimantes, les actions sur les emplacements acceptent un `printer` facultatif (son nom ou son numéro de série) ; sans lui, la première imprimante est utilisée. Elles sont décrites dans **Outils de développement → Actions**.
 
 ## Événements
 

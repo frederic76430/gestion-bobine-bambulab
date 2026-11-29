@@ -67,7 +67,9 @@
           "dry_days": "烘干提醒间隔（天）",
           "humidity_sensor": "湿度传感器（可选）",
           "humidity_max": "最高湿度（%）",
-          "fm_sync": "在 Bambu Studio 中保持重量最新"
+          "fm_sync": "在 Bambu Studio 中保持重量最新",
+          "fm_slots": "在 Bambu Studio 中显示 AMS 槽位（实验性）",
+          "fm_auto_hours": "每隔（小时）与 Bambu Studio 同步"
         },
         "data_description": {
           "low_threshold": "同一颜色（材料、颜色和表面相同的所有料盘）的总克数降到此值时发出提醒。",
@@ -84,7 +86,9 @@
           "dry_days": "在料盘编辑器中填写的烘干日期之后经过这么多天，提醒烘干 AMS 中的料盘。0 表示关闭。",
           "humidity_sensor": "耗材处的湿度，例如 AMS 湿度或干燥箱中的传感器。显示在卡片上，湿度过高时发送通知。",
           "humidity_max": "高于此湿度时发送通知。",
-          "fm_sync": "每次打印和称重后，已发送到 Bambu Studio 的料盘剩余克数也会写入 Bambu 耗材管理器。使用非官方的 Bambu 云 API。"
+          "fm_sync": "每次打印和称重后，已发送到 Bambu Studio 的料盘剩余克数也会写入 Bambu 耗材管理器。使用非官方的 Bambu 云 API。",
+          "fm_slots": "在此将料盘放入槽位后，Bambu Studio 会在该 AMS 槽位显示同一料盘。使用尚未验证的非官方 Bambu 云调用。",
+          "fm_auto_hours": "每隔几小时与 Bambu Studio 双向同步。0：仅通过按钮。"
         }
       }
     }
@@ -579,6 +583,10 @@
           "description": "要发送的料盘代码或 ID。留空：库存中尚未在 Bambu Studio 中的所有料盘。"
         }
       }
+    },
+    "filament_manager_sync": {
+      "name": "耗材管理器：与 Bambu Studio 同步",
+      "description": "双向同步：导入在 Bambu Studio 中创建的料盘（可能已存在的只做关联），在那里创建本库存的料盘，在那里删除的在此归档，在那里用完的在此标记为用完，并将 Home Assistant 的重量写入那里。"
     }
   }
 }

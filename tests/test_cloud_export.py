@@ -15,7 +15,7 @@ from custom_components.bambu_filament_organiser.bambu_cloud import CloudAuthErro
 from .conftest import P
 from .test_integration import setup, svc
 
-CLIENT = "custom_components.bambu_filament_organiser.manager.CloudClient"
+CLIENT = "custom_components.bambu_filament_organiser.bambu_sync.CloudClient"
 
 
 class FakeCloud:
@@ -51,11 +51,16 @@ class FakeCloud:
     def update_spool(self, payload):
         FakeCloud.updated.append(payload)
 
+    mapped: list = []
+
+    def slot_mappings_sync(self, dev_id, mappings):
+        FakeCloud.mapped.append((dev_id, mappings))
+
 
 @pytest.fixture
 def cloud():
     FakeCloud.spools = [{"id": 1, "filamentVendor": "Bambu Lab", "filamentName": "PLA Basic", "color": "#FFFFFFFF"}]
-    FakeCloud.created, FakeCloud.updated, FakeCloud.fail_auth = [], [], False
+    FakeCloud.created, FakeCloud.updated, FakeCloud.mapped, FakeCloud.fail_auth = [], [], [], False
     with patch(CLIENT, FakeCloud):
         yield FakeCloud
 
@@ -214,3 +219,66 @@ async def test_spool_created_in_bambu_studio_is_imported(hass: HomeAssistant, ba
     # imported spools are never sent back
     res = await svc(hass, "filament_manager_export", {}, True)
     assert res["linked"] == 0 and len(cloud.created) == 1
+
+
+async def test_full_sync_both_ways(hass: HomeAssistant, bambu, cloud) -> None:
+    """One button: import what Bambu Studio has, send ours, link the probable doubles, mark emptied spools."""
+    _cloud_login(hass, bambu)
+    await setup(hass, bambu)
+    white = (await svc(hass, "add_spool", {"brand": "Bambu Lab", "material": "PLA", "color_name": "Blanc", "color": "#FFFFFF", "remaining_g": 700}, True))["spool"]
+    await svc(hass, "add_spool", {"brand": "Sunlu", "material": "PETG", "color_name": "Rouge", "color": "#FF0000", "remaining_g": 500})
+    cloud.spools.append({"id": 555, "filamentVendor": "Polymaker", "filamentType": "PLA", "filamentName": "PolyTerra PLA", "color": "#2850E0FF", "netWeight": 900, "totalNetWeight": 1000, "status": 0})
+
+    res = await svc(hass, "filament_manager_sync", {}, True)
+    # the white Bambu PLA of the cloud (id 1) is ours: linked, not imported, not created again
+    assert res["imported"] == 1 and res["matched"] == 1 and res["linked"] == 1
+    assert [c["filamentName"] for c in cloud.created] == ["PETG"]
+    inv = {s["id"]: s for s in (await svc(hass, "get_inventory", {}, True))["spools"]}
+    assert inv[white["id"]]["fm_id"] == "1"
+    assert any(s.get("fm_id") == "555" and s["brand"] == "Polymaker" for s in inv.values())
+    # our weight wins for the linked spool (cloud had none)
+    assert {"id": 1, "filamentName": "PLA Basic", "netWeight": 700} in cloud.updated
+
+    # emptied in Bambu Studio: marked empty here, once
+    next(h for h in cloud.spools if h["id"] == 555)["status"] = 1
+    res = await svc(hass, "filament_manager_sync", {}, True)
+    poly = next(s for s in (await svc(hass, "get_inventory", {}, True))["spools"] if s.get("fm_id") == "555")
+    assert res["emptied"] == [poly["code"]] and poly["empty"] and res["imported"] == 0
+    # filled again here: the next sync leaves it alone
+    await svc(hass, "update_spool", {"spool": poly["id"], "empty": False})
+    res = await svc(hass, "filament_manager_sync", {}, True)
+    assert res["emptied"] == []
+
+
+async def test_ams_slots_shown_in_bambu_studio(hass: HomeAssistant, bambu, cloud) -> None:
+    _cloud_login(hass, bambu)
+    await setup(hass, bambu, {"fm_slots": True})
+    # green PLA matches no AMS report, so it is not assigned by itself
+    spool = (await svc(hass, "add_spool", {"brand": "Sunlu", "material": "PLA", "color_name": "Vert", "color": "#00FF00", "remaining_g": 500}, True))["spool"]
+    await svc(hass, "filament_manager_export", {}, True)
+    cloud.mapped.clear()
+
+    await svc(hass, "assign_slot", {"slot": "1", "spool": spool["id"]})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert cloud.mapped == [("03919C431400319", [{"amsSn": "AMS0001", "slotId": "0", "amsId": 0, "amsType": 0, "spoolId": 9001}])]
+
+    cloud.mapped.clear()
+    await svc(hass, "assign_slot", {"slot": "1", "spool": None})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert cloud.mapped[0][1][0]["spoolId"] is None
+
+    # the external spool has no AMS position: nothing is sent
+    cloud.mapped.clear()
+    await svc(hass, "assign_slot", {"slot": "ext", "spool": spool["id"]})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert cloud.mapped == []
+
+
+async def test_ams_slots_not_sent_by_default(hass: HomeAssistant, bambu, cloud) -> None:
+    _cloud_login(hass, bambu)
+    await setup(hass, bambu)
+    spool = (await svc(hass, "add_spool", {"material": "PLA", "color_name": "Vert", "color": "#00FF00"}, True))["spool"]
+    await svc(hass, "filament_manager_export", {}, True)
+    await svc(hass, "assign_slot", {"slot": "1", "spool": spool["id"]})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert cloud.mapped == []

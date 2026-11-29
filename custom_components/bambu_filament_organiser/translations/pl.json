@@ -67,7 +67,9 @@
           "dry_days": "Przypomnienie o suszeniu po (dniach)",
           "humidity_sensor": "Czujnik wilgotności (opcjonalnie)",
           "humidity_max": "Najwyższa wilgotność (%)",
-          "fm_sync": "Aktualizuj wagi w Bambu Studio"
+          "fm_sync": "Aktualizuj wagi w Bambu Studio",
+          "fm_slots": "Pokazuj sloty AMS w Bambu Studio (eksperymentalne)",
+          "fm_auto_hours": "Synchronizuj z Bambu Studio co (godzin)"
         },
         "data_description": {
           "low_threshold": "Suma gramów jednego koloru (wszystkie szpule z tym samym materiałem, kolorem i wykończeniem), przy której pojawi się ostrzeżenie.",
@@ -84,7 +86,9 @@
           "dry_days": "Przypomina o wysuszeniu szpuli w AMS po tylu dniach od daty suszenia wpisanej w edytorze szpuli. 0 wyłącza.",
           "humidity_sensor": "Wilgotność przy filamencie, np. wilgotność AMS lub czujnik w suchym pudełku. Pokazywana na karcie, z powiadomieniem, gdy jest za wysoka.",
           "humidity_max": "Powyżej tej wilgotności przychodzi powiadomienie.",
-          "fm_sync": "Po każdym wydruku i każdym ważeniu pozostałe gramy szpul wysłanych do Bambu Studio są zapisywane także w Bambu Filament Managerze. Używa nieoficjalnego API chmury Bambu."
+          "fm_sync": "Po każdym wydruku i każdym ważeniu pozostałe gramy szpul wysłanych do Bambu Studio są zapisywane także w Bambu Filament Managerze. Używa nieoficjalnego API chmury Bambu.",
+          "fm_slots": "Gdy szpula zostanie tu włożona do slotu, Bambu Studio pokaże tę samą szpulę w tym slocie AMS. Używa nieoficjalnego, jeszcze niesprawdzonego wywołania chmury Bambu.",
+          "fm_auto_hours": "Synchronizacja w obie strony z Bambu Studio co kilka godzin. 0: tylko przyciskiem."
         }
       }
     }
@@ -579,6 +583,10 @@
           "description": "Kody lub id szpul do wysłania. Puste: wszystkie szpule w magazynie, których jeszcze nie ma w Bambu Studio."
         }
       }
+    },
+    "filament_manager_sync": {
+      "name": "Filament Manager: synchronizuj z Bambu Studio",
+      "description": "W obie strony: szpule utworzone w Bambu Studio są importowane (te, które prawdopodobnie już tu są, tylko łączone), szpule z tego magazynu są tam tworzone, usunięte tam są tu archiwizowane, opróżnione tam są tu oznaczane jako puste, a wagi z Home Assistant są tam zapisywane."
     }
   }
 }

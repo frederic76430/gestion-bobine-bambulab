@@ -1,0 +1,41 @@
+"""Small fixes: a renamed phone still gets the NFC question, PrinterData reads like one dict."""
+
+from __future__ import annotations
+
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.bambu_filament_organiser.inventory import PrinterData
+
+from .test_integration import setup, svc
+
+
+def test_printer_data_reads_like_one_dict() -> None:
+    shared = {"spools": {"a": 1}, "tares": {}}
+    data = PrinterData(shared, {"slots": {"1": "a"}, "spools": "ignored"})
+    assert data["spools"] == {"a": 1} and data["slots"] == {"1": "a"}
+    assert {"spools", "tares", "slots"} <= set(data.keys()) and "spools" in list(data)
+    assert dict(data.items())["spools"] == {"a": 1}
+    assert data.own() == {"slots": {"1": "a"}}  # only this printer's data is stored with it
+
+
+async def test_nfc_scan_from_a_renamed_phone(hass: HomeAssistant, bambu) -> None:
+    calls = []
+
+    async def fake_notify(call):
+        calls.append(call.data)
+
+    # the service keeps the name the phone had when the app was set up
+    hass.services.async_register("notify", "mobile_app_pixel_8", fake_notify)
+    entry = await setup(hass, bambu)
+    phone_entry = MockConfigEntry(domain="mobile_app")
+    phone_entry.add_to_hass(hass)
+    reg = dr.async_get(hass)
+    phone = reg.async_get_or_create(config_entry_id=phone_entry.entry_id, identifiers={("mobile_app", "p8")}, name="Pixel 8")
+    reg.async_update_device(phone.id, name_by_user="Téléphone de Fred")
+    await svc(hass, "add_spool", {"material": "PETG", "color_name": "Bleu", "color": "#0000FF", "remaining_g": 900})
+    spool = next(s for s in entry.runtime_data.spools() if s["material"] == "PETG")
+    hass.bus.async_fire("tag_scanned", {"tag_id": f"bfo-{spool['id']}", "device_id": phone.id})
+    await hass.async_block_till_done()
+    assert len(calls) == 1

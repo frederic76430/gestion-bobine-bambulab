@@ -1,8 +1,7 @@
-"""Inventory, print tracking and notifications."""
+"""One printer: print tracking, AMS checks, the inventory actions, costs and notifications."""
 
 from __future__ import annotations
 
-import asyncio
 from copy import deepcopy
 from datetime import timedelta
 import logging
@@ -24,27 +23,22 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util import slugify
 
 from . import logic
-from .bambu_cloud import CloudAuthError, CloudClient, CloudError
+from .bambu_sync import BambuSync
 from .const import (
-    BAMBU_DOMAIN,
     BRANDS,
     CONF_AUTO_ASSIGN,
-    CONF_BAMBU_ENTRY,
     CONF_CHECK_PRINT,
     CONF_COUNT_FAILED,
     CONF_ENERGY_PRICE,
     CONF_ENERGY_SENSOR,
     CONF_ENERGY_PRICE_ENTITY,
-    CONF_FM_DAILY,
-    CONF_FM_SYNC,
-    DEFAULT_FM_SYNC,
+    CONF_FM_AUTO,
+    DEFAULT_FM_AUTO,
     CONF_DRY_DAYS,
     CONF_HUMIDITY_SENSOR,
     CONF_HUMIDITY_MAX,
-    DEFAULT_FM_DAILY,
     DEFAULT_DRY_DAYS,
     DEFAULT_HUMIDITY_MAX,
-    FM_DAILY_HOUR,
     CONF_ENTITIES,
     CONF_LOW_THRESHOLD,
     CONF_NOTIFY_TARGETS,
@@ -77,18 +71,13 @@ from .const import (
     UNASSIGNED,
 )
 from .discovery import rack_number
-from .messages import slot_label, text
+from .inventory import CODES_VERSION, SHARED_KEYS, PrinterData, _empty_data, get_inventory
+from .messages import grams_text as _g, slot_label, spool_name as _spool_name, text
 
-TAG_PREFIX = "bfo-"
-TAG_ACTION = "BFO"
-FM_ACTION = "BFOFM"
-TAG_MAX_ACTIONS = 6
 
 _LOGGER = logging.getLogger(__name__)
 
 MAX_PRINTS = 300
-# 2: spool codes contain the brand abbreviation
-CODES_VERSION = 2
 EVENT_PRINT_RECORDED = f"{DOMAIN}_print_recorded"
 EVENT_LOW = f"{DOMAIN}_low_filament"
 EVENT_NOT_ENOUGH = f"{DOMAIN}_not_enough_filament"
@@ -115,291 +104,11 @@ SPOOL_FIELDS = {
 }
 
 
-def _empty_data() -> dict[str, Any]:
-    return {
-        "spools": {},
-        "slots": {},
-        "prints": [],
-        "tares": {},
-        "low_notified": [],
-        "notices": {},
-        "job": None,
-        "unassigned_g": 0.0,
-        "print_count": 0,
-        "brands": {},
-        "materials": {},
-        "codes_v": CODES_VERSION,
-        "months": {},
-    }
-
-
-# kept once for all printers; everything else (slots, job, prints, months …) belongs to one printer
-SHARED_KEYS = ("spools", "tares", "low_notified", "brands", "materials", "codes_v", "fm_last", "fm_seen", "fm_offer")
-
-
-class PrinterData(dict):
-    """The data of one printer; the shared keys read and write the one inventory of all printers."""
-
-    def __init__(self, shared: dict[str, Any], own: dict[str, Any] | None = None) -> None:
-        super().__init__({k: v for k, v in (own or {}).items() if k not in SHARED_KEYS})
-        self.shared = shared
-
-    def own(self) -> dict[str, Any]:
-        return dict(super().items())
-
-    def __getitem__(self, key: str) -> Any:
-        return self.shared[key] if key in SHARED_KEYS else super().__getitem__(key)
-
-    def __setitem__(self, key: str, value: Any) -> None:
-        if key in SHARED_KEYS:
-            self.shared[key] = value
-        else:
-            super().__setitem__(key, value)
-
-    def __contains__(self, key: object) -> bool:
-        return key in self.shared if key in SHARED_KEYS else super().__contains__(key)
-
-    def get(self, key: str, default: Any = None) -> Any:
-        return self.shared.get(key, default) if key in SHARED_KEYS else super().get(key, default)
-
-    def pop(self, key: str, *default: Any) -> Any:
-        return self.shared.pop(key, *default) if key in SHARED_KEYS else super().pop(key, *default)
-
-    def setdefault(self, key: str, default: Any = None) -> Any:
-        return self.shared.setdefault(key, default) if key in SHARED_KEYS else super().setdefault(key, default)
-
-
-def _created(entry: ConfigEntry) -> tuple:
-    created = getattr(entry, "created_at", None)
-    return (created.timestamp() if created else 0, entry.entry_id)
-
-
-class Inventory:
-    """The spools, brands and materials shared by every printer, plus what concerns all printers at once."""
-
-    def __init__(self, hass: HomeAssistant) -> None:
-        self.hass = hass
-        self.store: Store = Store(hass, STORAGE_VERSION, STORAGE_KEY)
-        self.data: dict[str, Any] | None = None
-        self.legacy: dict[str, Any] | None = None  # printer data stored by 0.6 and older, taken by the first printer
-        self.managers: dict[str, FilamentManager] = {}
-        self._lock = asyncio.Lock()
-        self._unsubs: list = []
-
-    async def async_load(self) -> None:
-        async with self._lock:
-            if self.data is not None:
-                return
-            stored = await self.store.async_load()
-            base = _empty_data()
-            data = {k: base[k] for k in SHARED_KEYS if k in base}
-            data.setdefault("fm_last", {})
-            data.setdefault("fm_seen", [])
-            data.setdefault("fm_offer", [])
-            if isinstance(stored, dict):
-                data.update({k: v for k, v in stored.items() if k in SHARED_KEYS})
-                if "codes_v" not in stored:  # stored by 0.3 or older
-                    data["codes_v"] = 1
-                rest = {k: v for k, v in stored.items() if k not in SHARED_KEYS}
-                self.legacy = rest or None
-            self.data = data
-
-    def save(self) -> None:
-        self.store.async_delay_save(lambda: self.data, 1)
-
-    # ---- printers
-
-    def printers(self) -> list[FilamentManager]:
-        return sorted(self.managers.values(), key=lambda m: _created(m.entry))
-
-    def primary_id(self) -> str | None:
-        entries = self.hass.config_entries.async_entries(DOMAIN)
-        return min(entries, key=_created).entry_id if entries else None
-
-    def add(self, manager: FilamentManager) -> None:
-        self.managers[manager.entry.entry_id] = manager
-        if not self._unsubs:
-            # NFC/QR spool labels: a scan asks on the phone which slot the spool went into
-            self._unsubs.append(self.hass.bus.async_listen("tag_scanned", self._on_tag))
-            self._unsubs.append(self.hass.bus.async_listen("mobile_app_notification_action", self._on_tag_action))
-            # optional: once a day, new spools in the Bambu Filament Manager are offered, never added on their own
-            self._unsubs.append(async_track_time_change(self.hass, self._fm_daily, hour=FM_DAILY_HOUR, minute=0, second=20))
-
-    def remove(self, manager: FilamentManager) -> None:
-        self.managers.pop(manager.entry.entry_id, None)
-        if not self.managers:
-            for unsub in self._unsubs:
-                unsub()
-            self._unsubs.clear()
-
-    def where(self, spool_id: str) -> tuple[FilamentManager, str] | None:
-        """The printer and slot a spool is in."""
-        for m in self.printers():
-            slot = m.slot_of(spool_id)
-            if slot:
-                return m, slot
-        return None
-
-    def release(self, spool_id: str, keep: tuple[FilamentManager, str] | None = None) -> None:
-        """Take a spool out of every slot of every printer (except keep)."""
-        for m in self.printers():
-            for slot, sid in list(m.data["slots"].items()):
-                if sid == spool_id and (m, slot) != keep:
-                    m._set_slot(slot, None, release=False)
-                    m._save_own()
-
-    def taken(self, skip: tuple[FilamentManager, str] | None = None) -> set[str]:
-        return {sid for m in self.printers() for s, sid in m.data["slots"].items() if sid and (m, s) != skip}
-
-    def used_spools(self) -> set[str]:
-        return {p.get("spool_id") for m in self.printers() for r in m.data["prints"] for p in r.get("parts", [])}
-
-    def changed(self, origin: FilamentManager) -> None:
-        """The inventory changed: recheck the slots of every printer, warn when low, save and update."""
-        for m in self.printers():
-            for slot in m.slots:
-                if slot in m.mismatch or slot in m.data["slots"]:
-                    m._check_tray(slot, notify=False)
-            m._save_own()
-        origin._check_low()
-        self.save()
-        origin._update()
-
-    # ---- NFC / QR labels
-
-    def spool_for_tag(self, tag_id: Any) -> dict | None:
-        tag = str(tag_id or "").strip()
-        if not tag or self.data is None:
-            return None
-        if tag.lower().startswith(TAG_PREFIX):
-            return self.data["spools"].get(tag[len(TAG_PREFIX):])
-        printers = self.printers()
-        return printers[0].find(tag) if printers else None
-
-    def tag_slots(self, spool: dict) -> list[tuple[FilamentManager, str]]:
-        """Slots to offer for a scanned spool: the AMS reports its material and nothing is assigned, then empty, then the rest."""
-        here = self.where(spool["id"])
-        base = logic.mat_base(spool.get("material"))
-        out = []
-        for n, m in enumerate(self.printers()):
-            for i, slot in enumerate(m.slots):
-                if here == (m, slot):
-                    continue
-                info = m.tray_info(slot) or {}
-                free = not m.data["slots"].get(slot)
-                same = bool(info.get("type")) and logic.mat_base(info["type"]) == base
-                empty = bool(info.get("empty")) or not info.get("type")
-                out.append(((not (same and free), not (free and empty), not free, n, i), m, slot))
-        out.sort(key=lambda x: x[0])
-        return [(m, slot) for _k, m, slot in out]
-
-    @callback
-    def _on_tag(self, event: Event) -> None:
-        spool = self.spool_for_tag(event.data.get("tag_id"))
-        printers = self.printers()
-        if spool is None or not printers:
-            return
-        lang = printers[0].language
-        many = len(printers) > 1
-        actions = [
-            {
-                "action": f"{TAG_ACTION}|{spool['id']}|{slot}|{m.entry.entry_id}",
-                "title": f"{m.printer_name} · {slot_label(lang, slot)}" if many else slot_label(lang, slot),
-            }
-            for m, slot in self.tag_slots(spool)[: TAG_MAX_ACTIONS - 1]
-        ]
-        if self.where(spool["id"]):
-            actions.append({"action": f"{TAG_ACTION}|{spool['id']}|-", "title": text(lang, "tag_out")})
-        title = text(lang, "tag_title")
-        message = text(lang, "tag_body", spool=_spool_name(spool))
-        data = {"title": title, "message": message, "data": {"actions": actions, "tag": f"{DOMAIN}_tag"}}
-        for service in self._tag_targets(event.data.get("device_id")):
-            self.hass.async_create_task(self.hass.services.async_call("notify", service, data, blocking=False))
-
-    def _tag_targets(self, device_id: str | None) -> list[str]:
-        """The phone that scanned the tag, otherwise the configured notify targets."""
-        if device_id:
-            device = dr.async_get(self.hass).async_get(device_id)
-            if device is not None:
-                service = "mobile_app_" + slugify(device.name_by_user or device.name or "")
-                if self.hass.services.has_service("notify", service):
-                    return [service]
-        out: list[str] = []
-        for m in self.printers():
-            for target in m.options.get(CONF_NOTIFY_TARGETS, []) or []:
-                service = target.split(".", 1)[-1]
-                if service not in out and self.hass.services.has_service("notify", service):
-                    out.append(service)
-        return out
-
-    async def _fm_daily(self, _now: Any = None) -> None:
-        printers = self.printers()
-        if not printers or not printers[0].options.get(CONF_FM_DAILY, DEFAULT_FM_DAILY) or self.data is None:
-            return
-        m = printers[0]
-        try:
-            plan = await m.async_fm_preview()
-        except ServiceValidationError:
-            return
-        seen = set(self.data.get("fm_seen") or [])
-        fresh = [r for r in plan["add"] if r["fm_id"] not in seen]
-        if not fresh:
-            return
-        self.data["fm_seen"] = sorted(seen | {r["fm_id"] for r in fresh})
-        self.data["fm_offer"] = [r["fm_id"] for r in fresh]
-        self.save()
-        lang = m.language
-        names = ", ".join(f"{r.get('brand') or ''} {r.get('material') or ''} {r.get('color') or ''}".strip() for r in fresh[:5])
-        if len(fresh) > 5:
-            names += " …"
-        title = text(lang, "fm_new_title")
-        body = text(lang, "fm_new_body", n=str(len(fresh)), list=names)
-        m.notify_action("fm_new", title, body, [{"action": f"{FM_ACTION}|add", "title": text(lang, "fm_add")}])
-
-    async def _on_tag_action(self, event: Event) -> None:
-        parts = str(event.data.get("action") or "").split("|")
-        if parts == [FM_ACTION, "add"] and self.data is not None and self.printers():
-            m = self.printers()[0]
-            offer = list(self.data.get("fm_offer") or [])
-            if offer:
-                try:
-                    res = await m.async_fm_import(offer, {})
-                except ServiceValidationError:
-                    return
-                self.data["fm_offer"] = []
-                m.notify_action("fm_new", text(m.language, "fm_new_title"), text(m.language, "fm_added", n=str(res["added"])), [])
-            return
-        if len(parts) not in (3, 4) or parts[0] != TAG_ACTION or self.data is None:
-            return
-        spool = self.data["spools"].get(parts[1])
-        printers = self.printers()
-        if spool is None or not printers:
-            return
-        if parts[2] == "-":
-            here = self.where(spool["id"])
-            if here:
-                m, slot = here
-                m._set_slot(slot, None)
-                m._after_inventory_change()
-            return
-        m = self.managers.get(parts[3]) if len(parts) == 4 else printers[0]
-        if m is None or parts[2] not in m.slots:
-            return
-        await m.async_assign(parts[2], spool["id"])
-
-
-def get_inventory(hass: HomeAssistant) -> Inventory:
-    data = hass.data.setdefault(DOMAIN, {})
-    if "inventory" not in data:
-        data["inventory"] = Inventory(hass)
-    return data["inventory"]
-
-
 def _usable(state: State | None) -> bool:
     return state is not None and state.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN)
 
 
-class FilamentManager:
+class FilamentManager(BambuSync):
     """Holds the inventory and turns printer events into grams per spool."""
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
@@ -419,6 +128,8 @@ class FilamentManager:
             k[len(TRAY_PREFIX):]: v for k, v in entities.items() if k.startswith(TRAY_PREFIX) and v
         }
         self.rack: int | None = None  # AMS number of a rack AMS (AMS 3H, AMS 3P), set on setup
+        self._slot_dirty: set[str] = set()  # slots to show in Bambu Studio (option)
+        self._slot_task: Any = None
 
     # ------------------------------------------------------------ setup
 
@@ -644,6 +355,10 @@ class FilamentManager:
         self._unsubs.append(async_track_time_change(self.hass, self._on_midnight, hour=0, minute=0, second=5))
         # the energy of a running print is summed minute by minute at the price of that minute
         self._unsubs.append(async_track_time_interval(self.hass, self._on_minute, timedelta(minutes=1)))
+        hours = int(self.options.get(CONF_FM_AUTO, DEFAULT_FM_AUTO) or 0)
+        if hours > 0:
+            # two-way sync with Bambu Studio every few hours (option)
+            self._unsubs.append(async_track_time_interval(self.hass, self.async_auto_sync, timedelta(hours=hours)))
         hum = self.options.get(CONF_HUMIDITY_SENSOR)
         if hum:
             self._unsubs.append(async_track_state_change_event(self.hass, [hum], self._on_humidity))
@@ -1465,241 +1180,6 @@ class FilamentManager:
         return spool
 
 
-    # ------------------------------------------------------------ export to Bambu Studio (Bambu cloud)
-
-    def _cloud_client(self) -> CloudClient:
-        """A client with the Bambu cloud token of ha-bambulab: this printer's entry first, then any other."""
-        entries = self.hass.config_entries.async_entries(BAMBU_DOMAIN)
-        own = self.entry.data.get(CONF_BAMBU_ENTRY)
-        entries.sort(key=lambda e: e.entry_id != own)
-        for entry in entries:
-            opts = {**entry.data, **entry.options}
-            token = str(opts.get("auth_token") or "").strip()
-            if token:
-                return CloudClient(opts.get("region"), token)
-        raise ServiceValidationError(translation_domain=DOMAIN, translation_key="cloud_no_token")
-
-    async def _cloud(self, func: Any, *args: Any) -> Any:
-        try:
-            return await self.hass.async_add_executor_job(func, *args)
-        except CloudAuthError as err:
-            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="cloud_auth") from err
-        except CloudError as err:
-            raise ServiceValidationError(
-                translation_domain=DOMAIN, translation_key="cloud_error", translation_placeholders={"error": str(err)}
-            ) from err
-
-    def cloud_todo(self) -> list[dict]:
-        """Spools in stock that Bambu Studio does not know yet."""
-        return [s for s in self.spools() if logic.is_active(s) and not s.get("fm_id")]
-
-    async def async_cloud_export(self, idents: list[str] | None = None) -> dict[str, Any]:
-        """Create our spools in the Bambu Filament Manager, so Bambu Studio and Bambu Handy show them.
-
-        Each created spool is linked (fm_id): it is never sent twice and the import skips it.
-        """
-        client = self._cloud_client()
-        wanted = {s["id"] for s in (self._require(i) for i in idents)} if idents else None
-        todo: list[dict] = []
-        created: list[str] = []
-        unlinked: list[str] = []
-        profiles = weights = 0
-        archived: list[str] = []
-        error = None
-        try:
-            try:
-                catalog = await self._cloud(client.get_catalog)
-            except ServiceValidationError as err:
-                if err.translation_key == "cloud_auth":
-                    raise
-                catalog = []  # without the catalog the spools are created without a slicer profile
-            hits = await self._cloud(client.get_spools)
-            known = {h.get("id") for h in hits}
-            # a spool deleted in Bambu Studio is archived here (not deleted: it can be brought back,
-            # its prints stay). An empty answer is not trusted: it would archive every spool.
-            there = {str(h.get("id")) for h in hits}
-            if hits and wanted is None:
-                for spool in self.spools():
-                    if logic.is_active(spool) and spool.get("fm_id") and str(spool["fm_id"]) not in there:
-                        spool.pop("fm_id", None)
-                        spool.pop("fm_g", None)
-                        spool["archived"] = True
-                        self.inv.release(spool["id"])
-                        archived.append(spool.get("code") or spool["id"])
-            todo = [s for s in self.cloud_todo() if wanted is None or s["id"] in wanted]
-            # spools sent before 0.9.3 have no slicer profile, so Bambu Studio did not offer them for AMS slots
-            ours = {str(s.get("fm_id")): s for s in self.data["spools"].values() if s.get("fm_id")}
-            for hit in hits:
-                spool = ours.get(str(hit.get("id")))
-                if spool is None or hit.get("filamentId") or not catalog:
-                    continue
-                profile = logic.cloud_profile(catalog, logic.cloud_payload(spool))
-                if profile:
-                    await self._cloud(client.update_spool, {"id": hit["id"], "filamentName": hit.get("filamentName") or "", "filamentId": profile})
-                    profiles += 1
-            # the weights of Home Assistant win (emptied or changed in Bambu Studio)
-            for hit in hits:
-                spool = ours.get(str(hit.get("id")))
-                if spool is None or not logic.is_active(spool) or (wanted is not None and spool["id"] not in wanted):
-                    continue
-                grams = max(0, round(logic.num(spool.get("remaining_g")) or 0))
-                if logic.num(hit.get("netWeight")) != grams:
-                    await self._cloud(client.update_spool, {"id": hit["id"], "filamentName": hit.get("filamentName") or "", "netWeight": grams})
-                    weights += 1
-                spool["fm_g"] = grams
-            for spool in todo:
-                payload = logic.cloud_payload(spool)
-                payload["filamentId"] = logic.cloud_profile(catalog, payload)
-                await self._cloud(client.create_spool, payload)
-                hits = await self._cloud(client.get_spools)
-                hit = logic.cloud_pick([h for h in hits if h.get("id") not in known], payload)
-                known |= {h.get("id") for h in hits}
-                if hit is None:
-                    unlinked.append(spool.get("code") or spool["id"])
-                    continue
-                spool["fm_id"] = str(hit["id"])
-                spool["fm_g"] = payload["netWeight"]
-                created.append(spool["id"])
-        except ServiceValidationError as err:
-            if not created and not unlinked and not profiles and not weights and not archived:
-                raise
-            error = str(err) or err.translation_key  # partly done: keep what was created
-        finally:
-            if created or unlinked or archived or weights:
-                self._after_inventory_change()
-        return {
-            "created": len(created) + len(unlinked),
-            "linked": len(created),
-            "unlinked": unlinked,
-            "profiles": profiles,
-            "weights": weights,
-            "archived": archived,
-            "left": len(todo) - len(created) - len(unlinked),
-            "error": error,
-        }
-
-    def cloud_sync(self, spool_ids: list[str]) -> None:
-        """When set in the options: send the remaining grams of exported spools to Bambu Studio (in the background)."""
-        if not self.options.get(CONF_FM_SYNC, DEFAULT_FM_SYNC):
-            return
-        ids = [i for i in dict.fromkeys(spool_ids) if (self.data["spools"].get(i) or {}).get("fm_id")]
-        if ids:
-            self.hass.async_create_background_task(self._async_cloud_sync(ids), f"{DOMAIN}_cloud_sync")
-
-    async def _async_cloud_sync(self, spool_ids: list[str]) -> None:
-        try:
-            client = self._cloud_client()
-            names = {str(h.get("id")): h.get("filamentName") or "" for h in await self._cloud(client.get_spools)}
-            for sid in spool_ids:
-                spool = self.data["spools"].get(sid)
-                if not spool or str(spool.get("fm_id")) not in names:
-                    continue  # deleted in Bambu Studio meanwhile
-                grams = max(0, round(logic.num(spool.get("remaining_g")) or 0))
-                if grams == spool.get("fm_g"):
-                    continue
-                # only the weight: id and the cloud's own filamentName are required, nothing else is touched
-                body = {"id": logic.cloud_id(spool["fm_id"]), "filamentName": names[str(spool["fm_id"])], "netWeight": grams}
-                await self._cloud(client.update_spool, body)
-                spool["fm_g"] = grams
-            self.inv.save()
-        except ServiceValidationError as err:
-            _LOGGER.warning("Bambu Studio not updated: %s", err)
-
-    # ------------------------------------------------------------ Bambu Filament Manager import
-
-    def fm_entity(self) -> str | None:
-        """The 'Filament inventory' sensor of ha-bambulab (Bambu Cloud Filament Manager), if it exists."""
-        for entry in er.async_get(self.hass).entities.values():
-            uid = str(entry.unique_id)
-            if entry.platform == BAMBU_DOMAIN and entry.domain == "sensor" and uid.startswith("filament_inventory_") and uid.endswith("_filament_inventory"):
-                return entry.entity_id
-        return None
-
-    async def _async_fm_items(self) -> tuple[list[dict], str]:
-        """The spools of the Filament Manager and where they were read: straight from the Bambu cloud
-        with the token of ha-bambulab, else from the 'Filament inventory' sensor of ha-bambulab."""
-        try:
-            client = self._cloud_client()
-        except ServiceValidationError:
-            client = None
-        if client is not None:
-            try:
-                hits = await self._cloud(client.get_spools)
-            except ServiceValidationError as err:
-                if self.fm_entity() is None:
-                    raise
-                _LOGGER.warning("Bambu cloud not readable, using the Filament inventory sensor: %s", err)
-            else:
-                return [logic.fm_item_from_cloud(h) for h in hits if logic.cloud_active(h)], "cloud"
-        eid = self.fm_entity()
-        state = self.hass.states.get(eid) if eid else None
-        if state is None:
-            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="fm_not_found")
-        items = state.attributes.get("spools")
-        return ([i for i in items if isinstance(i, dict)] if isinstance(items, list) else []), eid or ""
-
-    async def async_fm_preview(self) -> dict[str, Any]:
-        items, source = await self._async_fm_items()
-        plan = logic.fm_plan(items, list(self.data["spools"].values()))
-        last = self.data.get("fm_last") or {}
-        return {**plan, "entity_id": source, "can_undo": bool(last.get("added") or last.get("linked"))}
-
-    async def async_fm_import(self, add: list[str] | None, link: dict[str, str] | None) -> dict[str, Any]:
-        """Add the chosen Filament Manager spools; link the others to spools we already have. Our spools keep their grams."""
-        items, _source = await self._async_fm_items()
-        plan = logic.fm_plan(items, list(self.data["spools"].values()))
-        rows = {r["fm_id"]: r for k in ("add", "same", "linked") for r in plan[k]}
-        wanted = [str(x) for x in (add if add is not None else [r["fm_id"] for r in plan["add"]])]
-        if link is None:
-            link = {}
-        added: list[str] = []
-        linked: list[str] = []
-        for fid in wanted:
-            row = rows.get(fid)
-            if row is None or row in plan["linked"]:
-                continue
-            fields = {k: row[k] for k in ("brand", "material", "finish", "color", "net_g", "remaining_g", "note")}
-            fields["color_name"] = logic.guess_color_name(fields["color"], self.language)
-            spool = await self.async_add_spool(fields)
-            stored = self.data["spools"][spool["id"]]
-            stored["fm_id"] = fid
-            stored["estimate"] = False
-            added.append(spool["id"])
-        for fid, spool_id in link.items():
-            spool = self.data["spools"].get(str(spool_id))
-            if spool is None or spool.get("fm_id") or str(fid) not in rows or str(fid) in wanted:
-                continue
-            spool["fm_id"] = str(fid)
-            linked.append(spool["id"])
-        self.data["fm_last"] = {"at": time.time(), "added": added, "linked": linked}
-        self._after_inventory_change()
-        return {"added": len(added), "linked": len(linked), "diff": len(plan["diff"])}
-
-    async def async_fm_undo(self) -> dict[str, Any]:
-        """Take back the last Filament Manager import: remove the spools it added, unless they were used meanwhile."""
-        last = self.data.get("fm_last") or {}
-        if not (last.get("added") or last.get("linked")):
-            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="fm_nothing_to_undo")
-        used = self.inv.used_spools()
-        removed = kept = 0
-        for sid in last.get("added", []):
-            spool = self.data["spools"].get(sid)
-            if spool is None:
-                continue
-            if sid in used or self.inv.where(sid):
-                spool.pop("fm_id", None)
-                kept += 1
-                continue
-            self.data["spools"].pop(sid)
-            removed += 1
-        for sid in last.get("linked", []):
-            spool = self.data["spools"].get(sid)
-            if spool is not None:
-                spool.pop("fm_id", None)
-        self.data["fm_last"] = {}
-        self._after_inventory_change()
-        return {"removed": removed, "kept": kept, "unlinked": len(last.get("linked", []))}
-
     async def async_revert_print(self, print_id: str | None) -> dict:
         prints = self.data["prints"]
         rec = next((p for p in prints if (print_id is None or p["id"] == print_id) and not p.get("reverted")), None)
@@ -1757,6 +1237,7 @@ class FilamentManager:
             self.data["slots"][slot] = spool_id
         else:
             self.data["slots"].pop(slot, None)
+        self._queue_slot(slot)
 
     def _record_swap(self, slot: str, old: str | None, new: str | None) -> None:
         job = self.data["job"]
@@ -1829,13 +1310,3 @@ class FilamentManager:
         }
 
 
-def _g(value: Any) -> str:
-    v = logic.num(value) or 0
-    return f"{v:.0f}"
-
-
-def _spool_name(spool: dict | None) -> str:
-    if not spool:
-        return "-"
-    name = " ".join(x for x in (spool.get("color_name"), spool.get("material")) if x)
-    return f"{spool.get('code')} {name}".strip()

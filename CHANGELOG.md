@@ -1,0 +1,39 @@
+# Journal des versions
+
+## 0.10.0
+
+- **Synchronisation dans les deux sens avec Bambu Studio** en un seul bouton : import des bobines créées dans Bambu Studio (les bobines probablement déjà présentes sont seulement liées), envoi des bobines d'ici, archivage des bobines supprimées là-bas, poids de Home Assistant écrits là-bas.
+- Les bobines **vidées dans Bambu Studio** sont marquées vides ici (une seule fois).
+- Nouvelle option : **synchronisation automatique** toutes les N heures.
+- Nouvelle option expérimentale : **afficher les emplacements de l'AMS dans Bambu Studio** quand une bobine est mise dans un emplacement ici.
+- Nouvelle action `filament_manager_sync`.
+- La carte reçoit l'inventaire au plus une fois par seconde (moins de charge pendant une impression).
+- Après un scan NFC, la notification arrive aussi sur un téléphone renommé dans Home Assistant.
+- Code réorganisé : `inventory.py` (inventaire partagé), `bambu_sync.py` (échanges avec Bambu Studio).
+
+## 0.9.7
+
+- Case **archivées** sur l'étagère et bouton **Restaurer** dans la fiche d'une bobine archivée.
+
+## 0.9.6
+
+- Une bobine supprimée dans Bambu Studio est archivée ici au lieu d'être recréée.
+
+## 0.9.5
+
+- Le Filament Manager est lu directement dans le cloud Bambu : les bobines créées dans Bambu Studio remontent à l'import.
+
+## 0.9.4
+
+- Synchroniser avec Bambu Studio : bobines supprimées recréées, poids corrigés.
+- Auteur et liens vers le dépôt frederic76430/gestion-bobine-bambulab.
+
+## 0.9.3
+
+- Chaque bobine envoyée reçoit un profil de trancheur Bambu Studio, pour pouvoir la choisir dans un emplacement de l'AMS.
+- README en français.
+
+## 0.9.2
+
+- Envoi des bobines vers Bambu Studio (Bambu Filament Manager) et option pour y tenir les poids à jour.
+- Correctif : une impression dont la fin n'a pas été vue (imprimante éteinte, Home Assistant arrêté) était laissée ouverte, sans décompter les grammes et en comptant de l'énergie indéfiniment.

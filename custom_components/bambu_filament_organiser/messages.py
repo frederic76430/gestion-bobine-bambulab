@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+from typing import Any
+
+from . import logic
+
 MESSAGES: dict[str, dict[str, str]] = {
     "en": {
         "fm_new_title": "New spools in the Filament Manager",
@@ -345,3 +349,14 @@ def slot_label(language: str | None, slot: str) -> str:
         ams, tray = slot.split("-", 1)
         return f"AMS {ams} · " + text(language, "slot", n=tray)
     return text(language, "slot", n=slot)
+
+def grams_text(value: Any) -> str:
+    v = logic.num(value) or 0
+    return f"{v:.0f}"
+
+
+def spool_name(spool: dict | None) -> str:
+    if not spool:
+        return "-"
+    name = " ".join(x for x in (spool.get("color_name"), spool.get("material")) if x)
+    return f"{spool.get('code')} {name}".strip()

@@ -67,7 +67,9 @@
           "dry_days": "Připomenout sušení po (dnech)",
           "humidity_sensor": "Senzor vlhkosti (nepovinné)",
           "humidity_max": "Nejvyšší vlhkost (%)",
-          "fm_sync": "Udržovat gramy v Bambu Studiu aktuální"
+          "fm_sync": "Udržovat gramy v Bambu Studiu aktuální",
+          "fm_slots": "Zobrazit sloty AMS v Bambu Studiu (experimentální)",
+          "fm_auto_hours": "Synchronizovat s Bambu Studiem každých (hodin)"
         },
         "data_description": {
           "low_threshold": "Součet gramů jedné barvy (všechny cívky stejného materiálu, barvy a povrchu), při kterém přijde upozornění.",
@@ -84,7 +86,9 @@
           "dry_days": "Připomene vysušit cívku v AMS po tolika dnech od data sušení zadaného v úpravě cívky. 0 vypne připomínky.",
           "humidity_sensor": "Vlhkost u filamentu, např. vlhkost AMS nebo senzor v suchém boxu. Zobrazí se v kartě a při vysoké vlhkosti přijde upozornění.",
           "humidity_max": "Nad touto vlhkostí přijde upozornění.",
-          "fm_sync": "Po každém tisku a každém vážení se zbývající gramy cívek poslaných do Bambu Studia zapíší i do Bambu Filament Manageru. Používá neoficiální API Bambu cloudu."
+          "fm_sync": "Po každém tisku a každém vážení se zbývající gramy cívek poslaných do Bambu Studia zapíší i do Bambu Filament Manageru. Používá neoficiální API Bambu cloudu.",
+          "fm_slots": "Když se zde cívka vloží do slotu, Bambu Studio zobrazí stejnou cívku v tomto slotu AMS. Používá neoficiální, zatím neověřené volání Bambu cloudu.",
+          "fm_auto_hours": "Synchronizace oběma směry s Bambu Studiem každých několik hodin. 0: jen tlačítkem."
         }
       }
     }
@@ -579,6 +583,10 @@
           "description": "Kódy nebo id cívek k odeslání. Prázdné: všechny cívky na skladě, které ještě nejsou v Bambu Studiu."
         }
       }
+    },
+    "filament_manager_sync": {
+      "name": "Filament Manager: synchronizovat s Bambu Studiem",
+      "description": "Oběma směry: cívky vytvořené v Bambu Studiu se naimportují (ty, které tu pravděpodobně už jsou, se jen propojí), cívky z tohoto skladu se tam vytvoří, tam smazané se zde archivují, tam vyprázdněné se zde označí jako prázdné a gramy z Home Assistantu se tam zapíší."
     }
   }
 }

@@ -67,7 +67,9 @@
           "dry_days": "乾燥リマインダー（日後）",
           "humidity_sensor": "湿度センサー（任意）",
           "humidity_max": "最大湿度（%）",
-          "fm_sync": "Bambu Studio の重さを最新に保つ"
+          "fm_sync": "Bambu Studio の重さを最新に保つ",
+          "fm_slots": "Bambu Studio に AMS スロットを表示（実験的）",
+          "fm_auto_hours": "Bambu Studio と同期する間隔（時間）"
         },
         "data_description": {
           "low_threshold": "1 色（素材・色・仕上げが同じすべてのスプール）の合計グラム数がこの値になると警告します。",
@@ -84,7 +86,9 @@
           "dry_days": "スプール編集で入力した乾燥日からこの日数が過ぎると、AMS のスプールを乾燥するよう通知します。0 でオフ。",
           "humidity_sensor": "フィラメント付近の湿度。例：AMS の湿度やドライボックスのセンサー。カードに表示し、高すぎるときは通知します。",
           "humidity_max": "この湿度を超えると通知します。",
-          "fm_sync": "印刷や計量のたびに、Bambu Studio に送信したスプールの残りグラム数を Bambu フィラメントマネージャーにも書き込みます。非公式の Bambu クラウド API を使用します。"
+          "fm_sync": "印刷や計量のたびに、Bambu Studio に送信したスプールの残りグラム数を Bambu フィラメントマネージャーにも書き込みます。非公式の Bambu クラウド API を使用します。",
+          "fm_slots": "ここでスプールをスロットに入れると、Bambu Studio はその AMS スロットに同じスプールを表示します。まだ検証されていない非公式の Bambu クラウド呼び出しを使用します。",
+          "fm_auto_hours": "数時間ごとに Bambu Studio と双方向同期します。0：ボタンでのみ。"
         }
       }
     }
@@ -579,6 +583,10 @@
           "description": "送信するスプールのコードまたは ID。空欄：まだ Bambu Studio にない在庫のすべてのスプール。"
         }
       }
+    },
+    "filament_manager_sync": {
+      "name": "フィラメントマネージャー：Bambu Studio と同期",
+      "description": "双方向：Bambu Studio で作成したスプールをインポートし（既にあると思われるものはリンクのみ）、この在庫のスプールをそちらに作成し、そちらで削除されたものはここでアーカイブ、そちらで空にされたものはここで空にし、Home Assistant の重さをそちらに書き込みます。"
     }
   }
 }

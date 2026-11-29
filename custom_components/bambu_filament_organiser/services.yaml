@@ -169,6 +169,7 @@ filament_manager_import:
       selector:
         object:
 filament_manager_undo:
+filament_manager_sync:
 filament_manager_export:
   fields:
     spools:

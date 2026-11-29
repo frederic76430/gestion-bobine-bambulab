@@ -88,3 +88,8 @@ class CloudClient:
     def update_spool(self, payload: dict[str, Any]) -> None:
         """Change some fields of one spool. The payload needs id and filamentName."""
         self._request("put", "/v1/design-user-service/my/filament/v2", payload)
+
+    def slot_mappings_sync(self, dev_id: str, mappings: list[dict[str, Any]]) -> None:
+        """Which spool Bambu Studio shows in AMS slots: {amsSn, slotId, amsId, amsType, spoolId}
+        (spoolId None frees the slot). Other slots are left alone."""
+        self._request("post", "/v1/design-user-service/my/filament/v2/slot-mappings/sync", {"devId": dev_id, "mappings": mappings})

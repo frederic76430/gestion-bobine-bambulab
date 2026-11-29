@@ -67,7 +67,9 @@
           "dry_days": "Drying reminder after (days)",
           "humidity_sensor": "Humidity sensor (optional)",
           "humidity_max": "Highest humidity (%)",
-          "fm_sync": "Keep the weights in Bambu Studio up to date"
+          "fm_sync": "Keep the weights in Bambu Studio up to date",
+          "fm_slots": "Show the AMS slots in Bambu Studio (experimental)",
+          "fm_auto_hours": "Sync with Bambu Studio every (hours)"
         },
         "data_description": {
           "low_threshold": "Total grams of one colour (all spools of the same material, colour and finish) at which you get a warning.",
@@ -84,7 +86,9 @@
           "dry_days": "Reminds you to dry a spool in the AMS this many days after the drying date set in the spool editor. 0 turns it off.",
           "humidity_sensor": "Humidity at your filament, e.g. the AMS humidity or a sensor in your dry box. Shown on the card, with a notification when it is too high.",
           "humidity_max": "Above this humidity you get a notification.",
-          "fm_sync": "After every print and every weighing, the remaining grams of spools sent to Bambu Studio are written to the Bambu Filament Manager too. Uses the unofficial Bambu cloud API."
+          "fm_sync": "After every print and every weighing, the remaining grams of spools sent to Bambu Studio are written to the Bambu Filament Manager too. Uses the unofficial Bambu cloud API.",
+          "fm_slots": "When a spool is put into a slot here, Bambu Studio shows the same spool in that AMS slot. Uses an unofficial Bambu cloud call that is not verified yet.",
+          "fm_auto_hours": "Two-way sync with Bambu Studio every few hours. 0: only with the button."
         }
       }
     }
@@ -579,6 +583,10 @@
           "description": "Codes or ids of the spools to send. Empty: every spool in stock that is not in Bambu Studio yet."
         }
       }
+    },
+    "filament_manager_sync": {
+      "name": "Filament Manager: sync with Bambu Studio",
+      "description": "Both ways: spools created in Bambu Studio are imported (spools that are probably already here are only linked), spools of this inventory are created there, spools deleted there are archived here, spools emptied there are marked empty here, and the weights of Home Assistant are written there."
     }
   }
 }

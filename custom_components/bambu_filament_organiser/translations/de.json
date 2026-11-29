@@ -67,7 +67,9 @@
           "dry_days": "Trocknungserinnerung nach (Tagen)",
           "humidity_sensor": "Feuchtigkeitssensor (optional)",
           "humidity_max": "Höchste Luftfeuchtigkeit (%)",
-          "fm_sync": "Gewichte in Bambu Studio aktuell halten"
+          "fm_sync": "Gewichte in Bambu Studio aktuell halten",
+          "fm_slots": "AMS-Slots in Bambu Studio anzeigen (experimentell)",
+          "fm_auto_hours": "Mit Bambu Studio abgleichen alle (Stunden)"
         },
         "data_description": {
           "low_threshold": "Gesamtgramm einer Farbe (alle Spulen mit gleichem Material, Farbe und Oberfläche), ab der gewarnt wird.",
@@ -84,7 +86,9 @@
           "dry_days": "Erinnert daran, eine Spule im AMS so viele Tage nach dem im Spulen-Editor eingetragenen Trocknungsdatum zu trocknen. 0 schaltet es aus.",
           "humidity_sensor": "Luftfeuchtigkeit beim Filament, z. B. die AMS-Feuchtigkeit oder ein Sensor in der Trockenbox. Wird in der Karte angezeigt, mit Benachrichtigung bei zu hoher Feuchtigkeit.",
           "humidity_max": "Über diesem Wert kommt eine Benachrichtigung.",
-          "fm_sync": "Nach jedem Druck und jedem Wiegen wird das Restgewicht der an Bambu Studio gesendeten Spulen auch in den Bambu Filament Manager geschrieben. Nutzt die inoffizielle Bambu-Cloud-API."
+          "fm_sync": "Nach jedem Druck und jedem Wiegen wird das Restgewicht der an Bambu Studio gesendeten Spulen auch in den Bambu Filament Manager geschrieben. Nutzt die inoffizielle Bambu-Cloud-API.",
+          "fm_slots": "Wird hier eine Spule in einen Slot gelegt, zeigt Bambu Studio dieselbe Spule in diesem AMS-Slot. Nutzt einen inoffiziellen, noch nicht geprüften Aufruf der Bambu Cloud.",
+          "fm_auto_hours": "Abgleich in beide Richtungen mit Bambu Studio alle paar Stunden. 0: nur per Knopf."
         }
       }
     }
@@ -579,6 +583,10 @@
           "description": "Codes oder IDs der zu sendenden Spulen. Leer: alle Spulen im Lager, die noch nicht in Bambu Studio sind."
         }
       }
+    },
+    "filament_manager_sync": {
+      "name": "Filament Manager: mit Bambu Studio abgleichen",
+      "description": "In beide Richtungen: in Bambu Studio angelegte Spulen werden importiert (wahrscheinlich schon vorhandene nur verknüpft), Spulen dieses Lagers dort angelegt, dort gelöschte hier archiviert, dort geleerte hier als leer markiert, und die Gewichte von Home Assistant dort geschrieben."
     }
   }
 }

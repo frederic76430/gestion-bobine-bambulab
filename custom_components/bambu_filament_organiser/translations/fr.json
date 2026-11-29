@@ -67,7 +67,9 @@
           "dry_days": "Rappel de séchage après (jours)",
           "humidity_sensor": "Capteur d'humidité (facultatif)",
           "humidity_max": "Humidité maximale (%)",
-          "fm_sync": "Tenir les poids à jour dans Bambu Studio"
+          "fm_sync": "Tenir les poids à jour dans Bambu Studio",
+          "fm_slots": "Afficher les emplacements de l'AMS dans Bambu Studio (expérimental)",
+          "fm_auto_hours": "Synchroniser avec Bambu Studio toutes les (heures)"
         },
         "data_description": {
           "low_threshold": "Total en grammes d'une couleur (toutes les bobines de même matériau, couleur et finition) à partir duquel vous êtes averti.",
@@ -84,7 +86,9 @@
           "dry_days": "Rappelle de sécher une bobine dans l'AMS ce nombre de jours après la date de séchage indiquée dans l'éditeur de bobine. 0 le désactive.",
           "humidity_sensor": "Humidité près du filament, p. ex. l'humidité de l'AMS ou un capteur dans votre boîte sèche. Affichée sur la carte, avec une notification si elle est trop élevée.",
           "humidity_max": "Au-dessus de cette humidité, vous recevez une notification.",
-          "fm_sync": "Après chaque impression et chaque pesée, les grammes restants des bobines envoyées vers Bambu Studio sont aussi écrits dans le Bambu Filament Manager. Utilise l'API cloud non officielle de Bambu."
+          "fm_sync": "Après chaque impression et chaque pesée, les grammes restants des bobines envoyées vers Bambu Studio sont aussi écrits dans le Bambu Filament Manager. Utilise l'API cloud non officielle de Bambu.",
+          "fm_slots": "Quand une bobine est mise dans un emplacement ici, Bambu Studio affiche la même bobine dans cet emplacement de l'AMS. Utilise un appel non officiel du cloud Bambu qui n'est pas encore vérifié.",
+          "fm_auto_hours": "Synchronisation dans les deux sens avec Bambu Studio toutes les quelques heures. 0 : seulement avec le bouton."
         }
       }
     }
@@ -579,6 +583,10 @@
           "description": "Codes ou identifiants des bobines à envoyer. Vide : toutes les bobines en stock qui ne sont pas encore dans Bambu Studio."
         }
       }
+    },
+    "filament_manager_sync": {
+      "name": "Filament Manager : synchroniser avec Bambu Studio",
+      "description": "Dans les deux sens : les bobines créées dans Bambu Studio sont importées (celles qui sont probablement déjà ici sont seulement liées), les bobines de cet inventaire y sont créées, celles supprimées là-bas sont archivées ici, celles vidées là-bas sont marquées vides ici, et les poids de Home Assistant y sont écrits."
     }
   }
 }

@@ -51,6 +51,10 @@ CONF_ENERGY_PRICE_ENTITY = "energy_price_entity"  # sensor with the current pric
 CONF_FM_DAILY = "fm_daily"  # look for new spools in the Bambu Filament Manager once a day
 CONF_FM_SYNC = "fm_sync"  # send the remaining grams of exported spools to Bambu Studio after every change
 DEFAULT_FM_SYNC = False
+CONF_FM_SLOTS = "fm_slots"  # show in Bambu Studio which spool is in which AMS slot (experimental)
+DEFAULT_FM_SLOTS = False
+CONF_FM_AUTO = "fm_auto_hours"  # two-way sync with Bambu Studio every N hours, 0 = only by hand
+DEFAULT_FM_AUTO = 0
 CONF_DRY_DAYS = "dry_days"  # remind to dry a spool in the AMS this many days after it was dried (0 = off)
 CONF_HUMIDITY_SENSOR = "humidity_sensor"
 CONF_HUMIDITY_MAX = "humidity_max"
