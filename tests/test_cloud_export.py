@@ -176,3 +176,28 @@ async def test_sync_recreates_deleted_spools_and_fixes_weights(hass: HomeAssista
     assert res["recreated"] == 1 and res["linked"] == 1 and res["weights"] == 1
     assert cloud.created[-1]["filamentName"] == "PLA" and cloud.created[-1]["netWeight"] == 800
     assert cloud.updated == [{"id": red["id"], "filamentName": "PETG", "netWeight": 500}]
+
+
+async def test_spool_created_in_bambu_studio_is_imported(hass: HomeAssistant, bambu, cloud) -> None:
+    """The import reads the Filament Manager straight from the Bambu cloud (no ha-bambulab sensor needed)."""
+    _cloud_login(hass, bambu)
+    await setup(hass, bambu)
+    await svc(hass, "add_spool", {"brand": "Sunlu", "material": "PETG", "color_name": "Rouge", "color": "#FF0000", "remaining_g": 500})
+    await svc(hass, "filament_manager_export", {}, True)
+    # created in Bambu Studio, plus one emptied there
+    cloud.spools.append({"id": 555, "filamentVendor": "Polymaker", "filamentType": "PLA", "filamentName": "PolyTerra PLA", "color": "#2850E0FF", "netWeight": 900, "totalNetWeight": 1000, "status": 0})
+    cloud.spools.append({"id": 556, "filamentVendor": "eSUN", "filamentType": "PLA", "filamentName": "PLA+", "color": "#00FF00FF", "netWeight": 0, "totalNetWeight": 1000, "status": 1})
+
+    plan = await svc(hass, "filament_manager_preview", response=True)
+    assert plan["entity_id"] == "cloud"
+    assert [r["fm_id"] for r in plan["add"]] == ["1", "555"]  # the first spool of the fake cloud is new too
+    assert [r["fm_id"] for r in plan["linked"]] == ["9001"]  # the spool we sent is already linked
+
+    res = await svc(hass, "filament_manager_import", {"add": ["555"]}, response=True)
+    assert res["added"] == 1
+    inv = await svc(hass, "get_inventory", {}, True)
+    new = next(s for s in inv["spools"] if s.get("fm_id") == "555")
+    assert new["brand"] == "Polymaker" and new["remaining_g"] == 900
+    # imported spools are never sent back
+    res = await svc(hass, "filament_manager_export", {}, True)
+    assert res["linked"] == 0 and len(cloud.created) == 1

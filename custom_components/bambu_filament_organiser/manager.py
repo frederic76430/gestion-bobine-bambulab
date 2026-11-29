@@ -338,7 +338,7 @@ class Inventory:
             return
         m = printers[0]
         try:
-            plan = m.fm_preview()
+            plan = await m.async_fm_preview()
         except ServiceValidationError:
             return
         seen = set(self.data.get("fm_seen") or [])
@@ -1610,22 +1610,39 @@ class FilamentManager:
                 return entry.entity_id
         return None
 
-    def _fm_items(self) -> list[dict]:
+    async def _async_fm_items(self) -> tuple[list[dict], str]:
+        """The spools of the Filament Manager and where they were read: straight from the Bambu cloud
+        with the token of ha-bambulab, else from the 'Filament inventory' sensor of ha-bambulab."""
+        try:
+            client = self._cloud_client()
+        except ServiceValidationError:
+            client = None
+        if client is not None:
+            try:
+                hits = await self._cloud(client.get_spools)
+            except ServiceValidationError as err:
+                if self.fm_entity() is None:
+                    raise
+                _LOGGER.warning("Bambu cloud not readable, using the Filament inventory sensor: %s", err)
+            else:
+                return [logic.fm_item_from_cloud(h) for h in hits if logic.cloud_active(h)], "cloud"
         eid = self.fm_entity()
         state = self.hass.states.get(eid) if eid else None
         if state is None:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="fm_not_found")
         items = state.attributes.get("spools")
-        return [i for i in items if isinstance(i, dict)] if isinstance(items, list) else []
+        return ([i for i in items if isinstance(i, dict)] if isinstance(items, list) else []), eid or ""
 
-    def fm_preview(self) -> dict[str, Any]:
-        plan = logic.fm_plan(self._fm_items(), list(self.data["spools"].values()))
+    async def async_fm_preview(self) -> dict[str, Any]:
+        items, source = await self._async_fm_items()
+        plan = logic.fm_plan(items, list(self.data["spools"].values()))
         last = self.data.get("fm_last") or {}
-        return {**plan, "entity_id": self.fm_entity(), "can_undo": bool(last.get("added") or last.get("linked"))}
+        return {**plan, "entity_id": source, "can_undo": bool(last.get("added") or last.get("linked"))}
 
     async def async_fm_import(self, add: list[str] | None, link: dict[str, str] | None) -> dict[str, Any]:
         """Add the chosen Filament Manager spools; link the others to spools we already have. Our spools keep their grams."""
-        plan = logic.fm_plan(self._fm_items(), list(self.data["spools"].values()))
+        items, _source = await self._async_fm_items()
+        plan = logic.fm_plan(items, list(self.data["spools"].values()))
         rows = {r["fm_id"]: r for k in ("add", "same", "linked") for r in plan[k]}
         wanted = [str(x) for x in (add if add is not None else [r["fm_id"] for r in plan["add"]])]
         if link is None:

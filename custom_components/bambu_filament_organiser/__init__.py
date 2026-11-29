@@ -189,7 +189,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     )
 
     async def fm_preview(call: ServiceCall) -> ServiceResponse:
-        return _manager(hass).fm_preview()
+        return await _manager(hass).async_fm_preview()
 
     reg(DOMAIN, "filament_manager_preview", fm_preview, vol.Schema({}), supports_response=SupportsResponse.ONLY)
 

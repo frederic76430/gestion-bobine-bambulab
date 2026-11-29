@@ -1021,3 +1021,23 @@ def cloud_profile(catalog: list[dict], payload: dict[str, Any]) -> str:
         or pick(lambda v, t, n: v == "generic" and t == kind)
         or pick(lambda v, t, n: v == "generic" and mat_base(t) == mat_base(kind))
     )
+
+
+def cloud_active(hit: dict) -> bool:
+    """A spool in use in the Filament Manager (status 0); emptied or archived spools are left out."""
+    return str(hit.get("status") if hit.get("status") is not None else 0) == "0"
+
+
+def fm_item_from_cloud(hit: dict) -> dict[str, Any]:
+    """A spool as the Bambu cloud sends it, in the shape of the ha-bambulab 'Filament inventory' sensor."""
+    return {
+        "id": str(hit.get("id") or ""),
+        "vendor": hit.get("filamentVendor") or "",
+        "name": hit.get("filamentName") or "",
+        "type": hit.get("filamentType") or "",
+        "color": hit.get("color") or "",
+        "remaining_g": hit.get("netWeight"),
+        "total_g": hit.get("totalNetWeight"),
+        "note": hit.get("note") or "",
+        "rfid": hit.get("RFID") or "",
+    }

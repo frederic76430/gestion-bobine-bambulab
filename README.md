@@ -154,9 +154,10 @@ La notification va au téléphone qui a scanné le tag. Si Home Assistant ne sai
 
 ## Import depuis le Bambu Filament Manager
 
-1. Installez **ha-bambulab 3.0** ou plus récent (au moment de l'écriture, une bêta : dans HACS, ouvrez *Bambu Lab*, ⋮ → *Retélécharger* et activez *Afficher les versions bêta*). L'imprimante doit être connectée via le cloud Bambu.
-2. **Paramètres → Appareils et services → Ajouter une intégration → Bambu Lab** et choisissez **Filament Inventory**. Il utilise le compte Bambu de votre imprimante, sans nouvelle connexion. Un capteur *Filament inventory* apparaît.
-3. Sur l'étagère, touchez **Bambu Filament Manager**. Cochez les bobines à ajouter et cliquez sur **Importer**.
+1. L'imprimante doit être connectée **via le cloud Bambu** dans ha-bambulab (pas en LAN seul). Le Filament Manager est lu directement dans le cloud Bambu, avec le compte de l'imprimante : pas de nouvelle connexion. Sans compte cloud, le capteur *Filament inventory* de ha-bambulab 3.0 ou plus récent est utilisé à la place.
+2. Sur l'étagère, touchez **Bambu Filament Manager**. Les bobines créées dans Bambu Studio ou Bambu Handy apparaissent sous *Nouvelles bobines*. Cochez celles à ajouter et cliquez sur **Importer**.
+
+Les bobines vidées ou archivées dans Bambu Studio ne sont pas proposées.
 
 Les bobines qui ressemblent à celles que vous avez déjà (même matériau, couleur et marque) ne sont pas ajoutées, sauf si vous les cochez ; elles sont seulement liées, et le prochain import les ignore. Vos poids ont toujours le dernier mot : quand le Filament Manager a un poids différent, l'aperçu le montre et votre valeur est conservée. **Annuler le dernier import** retire les bobines ajoutées par le dernier import, sauf celles déjà utilisées dans une impression ou mises dans un emplacement. Les actions `filament_manager_preview`, `filament_manager_import` et `filament_manager_undo` font la même chose.
 
