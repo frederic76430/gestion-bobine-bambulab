@@ -1499,14 +1499,11 @@ class FilamentManager:
         Each created spool is linked (fm_id): it is never sent twice and the import skips it.
         """
         client = self._cloud_client()
-        if idents:
-            wanted = {s["id"] for s in (self._require(i) for i in idents)}
-            todo = [s for s in self.cloud_todo() if s["id"] in wanted]
-        else:
-            todo = self.cloud_todo()
+        wanted = {s["id"] for s in (self._require(i) for i in idents)} if idents else None
+        todo: list[dict] = []
         created: list[str] = []
         unlinked: list[str] = []
-        profiles = 0
+        profiles = weights = recreated = 0
         error = None
         try:
             try:
@@ -1517,6 +1514,14 @@ class FilamentManager:
                 catalog = []  # without the catalog the spools are created without a slicer profile
             hits = await self._cloud(client.get_spools)
             known = {h.get("id") for h in hits}
+            # Home Assistant is the reference: a spool deleted in Bambu Studio is created again
+            there = {str(h.get("id")) for h in hits}
+            for spool in self.spools():
+                if logic.is_active(spool) and spool.get("fm_id") and str(spool["fm_id"]) not in there and (wanted is None or spool["id"] in wanted):
+                    spool.pop("fm_id", None)
+                    spool.pop("fm_g", None)
+                    recreated += 1
+            todo = [s for s in self.cloud_todo() if wanted is None or s["id"] in wanted]
             # spools sent before 0.9.3 have no slicer profile, so Bambu Studio did not offer them for AMS slots
             ours = {str(s.get("fm_id")): s for s in self.data["spools"].values() if s.get("fm_id")}
             for hit in hits:
@@ -1527,6 +1532,16 @@ class FilamentManager:
                 if profile:
                     await self._cloud(client.update_spool, {"id": hit["id"], "filamentName": hit.get("filamentName") or "", "filamentId": profile})
                     profiles += 1
+            # the weights of Home Assistant win (emptied or changed in Bambu Studio)
+            for hit in hits:
+                spool = ours.get(str(hit.get("id")))
+                if spool is None or not logic.is_active(spool) or (wanted is not None and spool["id"] not in wanted):
+                    continue
+                grams = max(0, round(logic.num(spool.get("remaining_g")) or 0))
+                if logic.num(hit.get("netWeight")) != grams:
+                    await self._cloud(client.update_spool, {"id": hit["id"], "filamentName": hit.get("filamentName") or "", "netWeight": grams})
+                    weights += 1
+                spool["fm_g"] = grams
             for spool in todo:
                 payload = logic.cloud_payload(spool)
                 payload["filamentId"] = logic.cloud_profile(catalog, payload)
@@ -1541,17 +1556,19 @@ class FilamentManager:
                 spool["fm_g"] = payload["netWeight"]
                 created.append(spool["id"])
         except ServiceValidationError as err:
-            if not created and not unlinked and not profiles:
+            if not created and not unlinked and not profiles and not weights and not recreated:
                 raise
             error = str(err) or err.translation_key  # partly done: keep what was created
         finally:
-            if created or unlinked:
+            if created or unlinked or recreated or weights:
                 self._after_inventory_change()
         return {
             "created": len(created) + len(unlinked),
             "linked": len(created),
             "unlinked": unlinked,
             "profiles": profiles,
+            "weights": weights,
+            "recreated": recreated,
             "left": len(todo) - len(created) - len(unlinked),
             "error": error,
         }

@@ -170,7 +170,11 @@ Dans l'autre sens : les bobines de cet inventaire que le Bambu Filament Manager 
 2. Ouvrez **Bambu Filament Manager** sur l'étagère. **Importez d'abord** : les bobines déjà présentes dans le Filament Manager sont alors seulement liées, pas créées une deuxième fois.
 3. Cliquez sur **Envoyer N bobines** sous *Envoyer vers Bambu Studio*.
 
-Chaque bobine envoyée est liée : elle n'est jamais envoyée deux fois et l'import l'ignore. Chaque bobine reçoit un profil de trancheur Bambu Studio : le profil Bambu Lab de la même gamme, sinon le profil Generic du matériau (par exemple Generic PETG pour un PETG Sunlu). Bambu Studio ne propose que les bobines qui ont un profil quand vous configurez un emplacement de l'AMS. Quand tout est envoyé, le bouton devient **Synchroniser avec Bambu Studio** et ajoute le profil aux bobines envoyées sans profil.
+Chaque bobine envoyée est liée : elle n'est jamais envoyée deux fois et l'import l'ignore. Chaque bobine reçoit un profil de trancheur Bambu Studio : le profil Bambu Lab de la même gamme, sinon le profil Generic du matériau (par exemple Generic PETG pour un PETG Sunlu). Bambu Studio ne propose que les bobines qui ont un profil quand vous configurez un emplacement de l'AMS. Quand tout est envoyé, le bouton devient **Synchroniser avec Bambu Studio**. Home Assistant sert alors de référence :
+
+- une bobine supprimée dans Bambu Studio y est recréée ;
+- un poids différent dans Bambu Studio (bobine vidée ou modifiée là-bas) est remis à la valeur de Home Assistant ;
+- les bobines envoyées sans profil reçoivent leur profil.
 
 **Utiliser une bobine dans Bambu Studio.** Dans l'onglet **Appareil**, cliquez sur un emplacement de l'AMS et choisissez la bobine dans la liste. Bambu ne décompte pas lui-même le filament des bobines d'autres marques : activez **Tenir les poids à jour dans Bambu Studio** dans les options pour que les grammes restants des bobines envoyées soient écrits dans le Filament Manager après chaque impression, pesée ou annulation. L'action `filament_manager_export` fait la même chose que le bouton.
 

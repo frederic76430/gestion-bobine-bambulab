@@ -153,3 +153,26 @@ async def test_spools_sent_without_profile_get_one(hass: HomeAssistant, bambu, c
     res = await svc(hass, "filament_manager_export", {}, True)
     assert res["linked"] == 0 and res["profiles"] == 1 and len(cloud.created) == 1
     assert cloud.updated == [{"id": 9001, "filamentName": "PETG", "filamentId": "GFG99"}]
+
+
+async def test_sync_recreates_deleted_spools_and_fixes_weights(hass: HomeAssistant, bambu, cloud) -> None:
+    """Spools emptied or deleted in Bambu Studio: Home Assistant is the reference."""
+    _cloud_login(hass, bambu)
+    await setup(hass, bambu)
+    await svc(hass, "add_spool", {"brand": "Sunlu", "material": "PETG", "color_name": "Rouge", "color": "#FF0000", "remaining_g": 500})
+    await svc(hass, "add_spool", {"brand": "Bambu Lab", "material": "PLA", "color_name": "Noir", "color": "#000000", "remaining_g": 800})
+    await svc(hass, "filament_manager_export", {}, True)
+    assert len(cloud.created) == 2
+
+    # nothing changed: nothing to do
+    res = await svc(hass, "filament_manager_export", {}, True)
+    assert (res["linked"], res["weights"], res["recreated"]) == (0, 0, 0) and cloud.updated == []
+
+    # one emptied in Bambu Studio, the other deleted there
+    red = next(h for h in cloud.spools if h["filamentName"] == "PETG")
+    red["netWeight"] = 0
+    cloud.spools[:] = [h for h in cloud.spools if h["filamentName"] != "PLA"]
+    res = await svc(hass, "filament_manager_export", {}, True)
+    assert res["recreated"] == 1 and res["linked"] == 1 and res["weights"] == 1
+    assert cloud.created[-1]["filamentName"] == "PLA" and cloud.created[-1]["netWeight"] == 800
+    assert cloud.updated == [{"id": red["id"], "filamentName": "PETG", "netWeight": 500}]
