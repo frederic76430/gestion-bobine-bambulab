@@ -1506,11 +1506,30 @@ class FilamentManager:
             todo = self.cloud_todo()
         created: list[str] = []
         unlinked: list[str] = []
+        profiles = 0
         error = None
         try:
-            known = {h.get("id") for h in await self._cloud(client.get_spools)}
+            try:
+                catalog = await self._cloud(client.get_catalog)
+            except ServiceValidationError as err:
+                if err.translation_key == "cloud_auth":
+                    raise
+                catalog = []  # without the catalog the spools are created without a slicer profile
+            hits = await self._cloud(client.get_spools)
+            known = {h.get("id") for h in hits}
+            # spools sent before 0.9.3 have no slicer profile, so Bambu Studio did not offer them for AMS slots
+            ours = {str(s.get("fm_id")): s for s in self.data["spools"].values() if s.get("fm_id")}
+            for hit in hits:
+                spool = ours.get(str(hit.get("id")))
+                if spool is None or hit.get("filamentId") or not catalog:
+                    continue
+                profile = logic.cloud_profile(catalog, logic.cloud_payload(spool))
+                if profile:
+                    await self._cloud(client.update_spool, {"id": hit["id"], "filamentName": hit.get("filamentName") or "", "filamentId": profile})
+                    profiles += 1
             for spool in todo:
                 payload = logic.cloud_payload(spool)
+                payload["filamentId"] = logic.cloud_profile(catalog, payload)
                 await self._cloud(client.create_spool, payload)
                 hits = await self._cloud(client.get_spools)
                 hit = logic.cloud_pick([h for h in hits if h.get("id") not in known], payload)
@@ -1522,13 +1541,20 @@ class FilamentManager:
                 spool["fm_g"] = payload["netWeight"]
                 created.append(spool["id"])
         except ServiceValidationError as err:
-            if not created and not unlinked:
+            if not created and not unlinked and not profiles:
                 raise
             error = str(err) or err.translation_key  # partly done: keep what was created
         finally:
             if created or unlinked:
                 self._after_inventory_change()
-        return {"created": len(created) + len(unlinked), "linked": len(created), "unlinked": unlinked, "left": len(todo) - len(created) - len(unlinked), "error": error}
+        return {
+            "created": len(created) + len(unlinked),
+            "linked": len(created),
+            "unlinked": unlinked,
+            "profiles": profiles,
+            "left": len(todo) - len(created) - len(unlinked),
+            "error": error,
+        }
 
     def cloud_sync(self, spool_ids: list[str]) -> None:
         """When set in the options: send the remaining grams of exported spools to Bambu Studio (in the background)."""

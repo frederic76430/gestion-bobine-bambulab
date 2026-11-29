@@ -993,3 +993,31 @@ def cloud_id(value: Any) -> Any:
     """Cloud spool ids are numbers; we keep them as text (fm_id)."""
     text = str(value or "").strip()
     return int(text) if text.isdigit() else text
+
+
+def cloud_profile(catalog: list[dict], payload: dict[str, Any]) -> str:
+    """The Bambu Studio slicer profile (filamentId) for a spool: Bambu Studio only offers spools
+    with a profile in its AMS slot picker.
+
+    Same brand and name first, then same brand and type, then the Generic profile of the type
+    (a Sunlu PETG gets Generic PETG), then a Generic profile of the same base material.
+    """
+    def low(e: dict, key: str) -> str:
+        return str(e.get(key) or "").strip().lower()
+
+    vendor, name, kind = low(payload, "filamentVendor"), low(payload, "filamentName"), low(payload, "filamentType")
+
+    def pick(test) -> str:
+        # the plain line of a brand first: "PLA Basic" before "PLA Matte" or "PLA Silk+"
+        hits = sorted(
+            (e for e in catalog if test(low(e, "filamentVendor"), low(e, "filamentType"), low(e, "filamentName"))),
+            key=lambda e: (low(e, "filamentName") not in (low(e, "filamentType"), low(e, "filamentType") + " basic"), len(low(e, "filamentName"))),
+        )
+        return str(hits[0]["filamentId"]) if hits else ""
+
+    return (
+        pick(lambda v, t, n: v == vendor and n == name)
+        or pick(lambda v, t, n: v == vendor and t == kind)
+        or pick(lambda v, t, n: v == "generic" and t == kind)
+        or pick(lambda v, t, n: v == "generic" and mat_base(t) == mat_base(kind))
+    )

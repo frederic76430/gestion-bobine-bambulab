@@ -168,7 +168,7 @@ The other way round: spools of this inventory that the Bambu Filament Manager do
 2. Open **Bambu Filament Manager** on the shelf. **Import first**: spools that are already in the Filament Manager are then only linked, not created twice.
 3. Press **Send N spools** under *Send to Bambu Studio*.
 
-Every spool sent is linked: it is never sent twice and the import skips it. Spools are created without an official Bambu slicer profile, like hand-made spools in Bambu Studio. With *Keep the weights in Bambu Studio up to date* in the options, the remaining grams of sent spools are written to the Filament Manager after every print, weighing and undo. The same is available as the action `filament_manager_export`.
+Every spool sent is linked: it is never sent twice and the import skips it. Each spool gets a Bambu Studio slicer profile (the Bambu Lab profile of the same line, else the Generic profile of the material, e.g. Generic PETG for a Sunlu PETG): Bambu Studio only offers spools with a profile when you set up an AMS slot. With everything sent, the button becomes *Sync with Bambu Studio* and adds the profile to spools sent without one. With *Keep the weights in Bambu Studio up to date* in the options, the remaining grams of sent spools are written to the Filament Manager after every print, weighing and undo. The same is available as the action `filament_manager_export`.
 
 This uses the **unofficial** Bambu cloud API and may stop working when Bambu changes it. The requests follow [ha-bambu-filaments](https://github.com/Timmes123/ha-bambu-filaments) by Timmes123 (MIT licence).
 

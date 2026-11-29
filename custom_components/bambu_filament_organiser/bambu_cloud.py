@@ -76,6 +76,11 @@ class CloudClient:
                 break
         return out
 
+    def get_catalog(self) -> list[dict[str, Any]]:
+        """The slicer profiles a spool can be linked to (filamentVendor, filamentType, filamentName, filamentId)."""
+        data = self._request("get", "/v1/design-user-service/filament/config") or {}
+        return [e for e in (data.get("filamentSettings") or []) if isinstance(e, dict) and e.get("filamentId")]
+
     def create_spool(self, payload: dict[str, Any]) -> None:
         """Create one spool. The answer is empty: read the spools again to find it."""
         self._request("post", "/v1/design-user-service/my/filament/v2", payload)

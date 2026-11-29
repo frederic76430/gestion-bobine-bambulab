@@ -35,6 +35,15 @@ class FakeCloud:
             raise CloudAuthError("401")
         return [dict(s) for s in FakeCloud.spools]
 
+    catalog = [
+        {"filamentVendor": "Bambu Lab", "filamentType": "PLA", "filamentName": "PLA Basic", "filamentId": "GFA00"},
+        {"filamentVendor": "Generic", "filamentType": "PLA", "filamentName": "Generic PLA", "filamentId": "GFL99"},
+        {"filamentVendor": "Generic", "filamentType": "PETG", "filamentName": "Generic PETG", "filamentId": "GFG99"},
+    ]
+
+    def get_catalog(self):
+        return FakeCloud.catalog
+
     def create_spool(self, payload):
         FakeCloud.created.append(payload)
         FakeCloud.spools.append({**payload, "id": 9000 + len(FakeCloud.spools), "color": payload["color"] + "FF"})
@@ -78,6 +87,8 @@ async def test_export_links_and_never_twice(hass: HomeAssistant, bambu, cloud) -
     assert res["linked"] == 2 and res["unlinked"] == [] and res["error"] is None
     assert cloud.last.token == "tok" and cloud.last.region == "Europe"
     assert [c["filamentName"] for c in cloud.created] == ["PETG", "PLA"]  # empty spool not sent
+    # a slicer profile, or Bambu Studio does not offer the spool for AMS slots
+    assert [c["filamentId"] for c in cloud.created] == ["GFG99", "GFA00"]
 
     inv = await svc(hass, "get_inventory", {}, True)
     sent = {s["id"]: s for s in inv["spools"]}
@@ -126,3 +137,19 @@ async def test_weights_not_sent_by_default(hass: HomeAssistant, bambu, cloud) ->
     await svc(hass, "update_spool", {"spool": spool["id"], "remaining_g": 500})
     await hass.async_block_till_done(wait_background_tasks=True)
     assert cloud.updated == []
+
+
+async def test_spools_sent_without_profile_get_one(hass: HomeAssistant, bambu, cloud) -> None:
+    """Spools sent by the first 0.9.2 had no slicer profile: the next sync adds it, nothing else."""
+    _cloud_login(hass, bambu)
+    await setup(hass, bambu)
+    await svc(hass, "add_spool", {"brand": "Sunlu", "material": "PETG", "color_name": "Rouge", "color": "#FF0000"})
+    saved = cloud.catalog
+    cloud.catalog = []  # catalog not readable: created without a profile
+    await svc(hass, "filament_manager_export", {}, True)
+    cloud.catalog = saved
+    assert cloud.created[0]["filamentId"] == "" and cloud.updated == []
+
+    res = await svc(hass, "filament_manager_export", {}, True)
+    assert res["linked"] == 0 and res["profiles"] == 1 and len(cloud.created) == 1
+    assert cloud.updated == [{"id": 9001, "filamentName": "PETG", "filamentId": "GFG99"}]
