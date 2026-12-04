@@ -6,6 +6,10 @@
     "mobile_app",
     "notify"
   ],
+  "categories": [
+    "computers_network.printers",
+    "diy_makers"
+  ],
   "codeowners": [
     "@frederic76430"
   ],
